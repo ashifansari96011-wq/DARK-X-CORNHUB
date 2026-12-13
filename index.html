@@ -1,957 +1,608 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DARK-X-CORNHUB</title>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-main: #09090b;
-            --bg-card: #141417;
-            --bg-glass: rgba(20, 20, 23, 0.88);
-            --brand-orange: #ff9000;
-            --brand-red: #ef4444;
-            --brand-tg: #24A1DE;
-            --text-light: #f4f4f5;
-            --text-dim: #a1a1aa;
-            --border-color: #27272a;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Outfit', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        body {
-            background-color: var(--bg-main);
-            color: var(--text-light);
-            min-height: 100vh;
-            overflow-x: hidden;
-            padding-bottom: 80px;
-        }
-
-        header {
-            background: var(--bg-glass);
-            backdrop-filter: blur(14px);
-            border-bottom: 1px solid var(--border-color);
-            padding: 14px 24px;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .brand-logo {
-            font-size: 1.6rem;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            cursor: pointer;
-            user-select: none;
-        }
-
-        .brand-logo .white-txt { color: #ffffff; }
-        .brand-logo .hub-box {
-            background: var(--brand-orange);
-            color: #000000;
-            padding: 2px 8px;
-            border-radius: 6px;
-            margin-left: 3px;
-        }
-
-        .search-wrap {
-            flex: 1;
-            max-width: 450px;
-            position: relative;
-        }
-
-        .search-wrap input {
-            width: 100%;
-            background: #1c1c21;
-            border: 1px solid var(--border-color);
-            color: var(--text-light);
-            padding: 10px 16px;
-            border-radius: 99px;
-            font-size: 0.95rem;
-            outline: none;
-            transition: 0.25s;
-        }
-
-        .search-wrap input:focus {
-            border-color: var(--brand-orange);
-            box-shadow: 0 0 12px rgba(255, 144, 0, 0.25);
-        }
-
-        .categories-bar {
-            max-width: 1350px;
-            margin: 18px auto 10px;
-            padding: 0 20px;
-            display: flex;
-            gap: 12px;
-            overflow-x: auto;
-            scrollbar-width: none;
-        }
-        .categories-bar::-webkit-scrollbar { display: none; }
-
-        .cat-pill {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            color: var(--text-dim);
-            padding: 8px 20px;
-            border-radius: 99px;
-            font-size: 0.9rem;
-            font-weight: 700;
-            cursor: pointer;
-            white-space: nowrap;
-            transition: 0.2s;
-            letter-spacing: 0.4px;
-        }
-
-        .cat-pill.active, .cat-pill:hover {
-            background: var(--brand-orange);
-            color: #000;
-            border-color: var(--brand-orange);
-            box-shadow: 0 4px 15px rgba(255, 144, 0, 0.3);
-        }
-
-        .container {
-            max-width: 1350px;
-            margin: 15px auto;
-            padding: 0 20px;
-        }
-
-        .video-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-            gap: 22px;
-        }
-
-        .video-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            transition: transform 0.25s ease, border-color 0.25s ease;
-        }
-
-        .video-card:hover {
-            transform: translateY(-4px);
-            border-color: #3f3f46;
-        }
-
-        .video-card.shared-highlight {
-            border: 2px solid var(--brand-orange);
-            box-shadow: 0 0 25px rgba(255, 144, 0, 0.35);
-        }
-
-        .video-card.is-hidden {
-            opacity: 0.45;
-            border: 1px dashed var(--brand-red);
-        }
-
-        .player-wrapper {
-            width: 100%;
-            aspect-ratio: 16 / 9;
-            background: #000;
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-        }
-
-        video, iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-            object-fit: contain;
-            background: #000;
-        }
-
-        .play-overlay-btn {
-            position: absolute;
-            background: var(--brand-orange);
-            color: #000;
-            font-weight: 800;
-            padding: 12px 22px;
-            border-radius: 99px;
-            border: none;
-            cursor: pointer;
-            font-size: 0.95rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            box-shadow: 0 8px 25px rgba(255, 144, 0, 0.4);
-            transition: 0.2s;
-            z-index: 5;
-        }
-
-        .play-overlay-btn:hover { transform: scale(1.06); }
-
-        .badge-size {
-            position: absolute;
-            bottom: 8px;
-            right: 8px;
-            background: rgba(0, 0, 0, 0.85);
-            color: var(--brand-orange);
-            padding: 3px 8px;
-            border-radius: 5px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            z-index: 4;
-        }
-
-        .card-info {
-            padding: 14px 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            flex: 1;
-        }
-
-        .video-title {
-            font-size: 1.02rem;
-            font-weight: 600;
-            color: var(--text-light);
-            line-height: 1.4;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-
-        .video-meta {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 0.8rem;
-            color: var(--text-dim);
-            margin-top: auto;
-        }
-
-        .share-row {
-            display: flex;
-            gap: 8px;
-            padding-top: 8px;
-            border-top: 1px solid #222226;
-        }
-
-        .share-btn {
-            flex: 1;
-            background: #1f1f24;
-            border: 1px solid #2e2e36;
-            color: var(--text-light);
-            padding: 7px 10px;
-            border-radius: 8px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            transition: 0.2s;
-        }
-
-        .share-btn:hover {
-            background: var(--brand-orange);
-            color: #000;
-            border-color: var(--brand-orange);
-        }
-
-        .share-btn.tg-btn:hover {
-            background: var(--brand-tg);
-            color: #fff;
-            border-color: var(--brand-tg);
-        }
-
-        .card-admin-tools {
-            display: none;
-            flex-direction: column;
-            gap: 8px;
-            margin-top: 8px;
-            padding-top: 10px;
-            border-top: 1px dashed #3f3f46;
-        }
-
-        .card-admin-tools input, .card-admin-tools select {
-            background: #09090b;
-            border: 1px solid #3f3f46;
-            color: #fff;
-            padding: 7px 10px;
-            border-radius: 6px;
-            font-size: 0.85rem;
-            outline: none;
-        }
-
-        .admin-btn-row { display: flex; gap: 6px; }
-
-        .btn-sm {
-            flex: 1;
-            padding: 7px;
-            border: none;
-            border-radius: 6px;
-            font-weight: 600;
-            font-size: 0.8rem;
-            cursor: pointer;
-        }
-
-        .btn-save { background: var(--brand-orange); color: #000; }
-        .btn-hide { background: #27272a; color: #fff; }
-        .btn-del { background: var(--brand-red); color: #fff; }
-
-        .secret-gear {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            background: #18181b;
-            border: 1px solid #27272a;
-            color: #71717a;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            cursor: pointer;
-            z-index: 999;
-            opacity: 0.45;
-            transition: 0.25s;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.6);
-        }
-
-        .secret-gear:hover, .secret-gear.active-admin {
-            opacity: 1;
-            color: var(--brand-orange);
-            border-color: var(--brand-orange);
-            transform: rotate(45deg);
-        }
-
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.8);
-            backdrop-filter: blur(6px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            padding: 20px;
-        }
-
-        .modal-box {
-            background: #141417;
-            border: 1px solid #27272a;
-            width: 100%;
-            max-width: 520px;
-            border-radius: 16px;
-            padding: 24px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            max-height: 90vh;
-            overflow-y: auto;
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 12px;
-        }
-
-        .modal-header h3 { color: var(--brand-orange); font-size: 1.2rem; }
-        .close-btn { background: none; border: none; color: var(--text-dim); font-size: 1.4rem; cursor: pointer; }
-
-        .form-group { display: flex; flex-direction: column; gap: 6px; }
-        .form-group label { font-size: 0.85rem; color: var(--text-dim); }
-        .form-group input, .form-group select {
-            background: #09090b;
-            border: 1px solid #3f3f46;
-            color: #fff;
-            padding: 10px 12px;
-            border-radius: 8px;
-            outline: none;
-        }
-
-        .action-btn {
-            background: var(--brand-orange);
-            color: #000;
-            border: none;
-            padding: 11px 16px;
-            border-radius: 8px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .action-btn.secondary { background: #27272a; color: #fff; }
-
-        .status-log {
-            background: #09090b;
-            border: 1px solid #27272a;
-            color: #22c55e;
-            padding: 10px;
-            border-radius: 8px;
-            font-size: 0.8rem;
-            font-family: monospace;
-            max-height: 110px;
-            overflow-y: auto;
-            display: none;
-        }
-
-        .empty-box {
-            grid-column: 1 / -1;
-            text-align: center;
-            padding: 70px 20px;
-            color: var(--text-dim);
-        }
-
-        #toast {
-            position: fixed;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: var(--brand-orange);
-            color: #000;
-            padding: 10px 22px;
-            border-radius: 99px;
-            font-weight: 700;
-            font-size: 0.9rem;
-            display: none;
-            z-index: 2000;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.6);
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GitHub Telegram Bot Hosting Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    body { background-color: #0d1117; color: #e6edf3; font-family: ui-sans-serif, system-ui, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  </style>
 </head>
-<body>
-
-    <header>
-        <div class="brand-logo" onclick="resetFilter()">
-            <span class="white-txt">DARK-X-</span><span class="hub-box">CORNHUB</span>
+<body class="min-h-screen pb-16">
+  <!-- Top Navbar -->
+  <header class="border-b border-gray-800 bg-[#161b22] sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center space-x-3">
+        <div class="w-9 h-9 rounded-lg bg-emerald-600 flex items-center justify-center font-bold text-white shadow">TG</div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-white">GitHub Telegram Bot Hosting Website</h1>
+          <p class="text-xs text-gray-400">ZIP Upload • Direct .PY Upload • Code & requirements.txt Paste</p>
         </div>
-
-        <div class="search-wrap">
-            <input type="text" id="searchInput" placeholder="Search HANTAI or CORN REAL..." oninput="renderGrid()">
-        </div>
-    </header>
-
-    <div class="categories-bar">
-        <div class="cat-pill active" id="pill_All" onclick="filterCat('All', this)">🔥 ALL VIDEOS</div>
-        <div class="cat-pill" id="pill_HANTAI" onclick="filterCat('HANTAI', this)">🎌 HANTAI</div>
-        <div class="cat-pill" id="pill_CORN REAL" onclick="filterCat('CORN REAL', this)">🌽 CORN REAL</div>
+      </div>
+      <div class="flex items-center space-x-2">
+        <button onclick="loadDemoBot()" class="text-xs px-3 py-1.5 rounded bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 border border-blue-500/30">
+          Load Sample Bot
+        </button>
+        <a id="actionsLink" href="https://github.com" target="_blank" class="text-xs px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-emerald-400 border border-gray-700">
+          Live GitHub Actions ↗
+        </a>
+      </div>
     </div>
+  </header>
 
-    <div class="container">
-        <div class="video-grid" id="videoGrid">
-            <div class="empty-box">Loading DARK-X-CORNHUB videos...</div>
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Left Panel: Inputs & Deployment (7 Columns) -->
+    <section class="lg:col-span-7 bg-[#161b22] border border-gray-800 rounded-xl p-5 space-y-5 shadow-lg">
+      
+      <!-- 1. GitHub Connection -->
+      <div>
+        <h2 class="text-sm font-semibold text-white border-b border-gray-800 pb-2 mb-3">1. GitHub Account & Repo Setup</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">GitHub Username</label>
+            <input id="ghOwner" type="text" placeholder="e.g. aman123" class="w-full px-3 py-2 text-xs bg-[#0d1117] border border-gray-700 rounded text-white focus:border-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Repository Name</label>
+            <input id="ghRepo" type="text" placeholder="e.g. tg-bot-host" class="w-full px-3 py-2 text-xs bg-[#0d1117] border border-gray-700 rounded text-white focus:border-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Branch Name</label>
+            <input id="ghBranch" type="text" value="main" class="w-full px-3 py-2 text-xs bg-[#0d1117] border border-gray-700 rounded text-white mono focus:border-emerald-500 focus:outline-none">
+          </div>
         </div>
-    </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">GitHub Token (Classic Token with <code class="text-amber-300">repo</code> & <code class="text-amber-300">workflow</code> permission)</label>
+          <div class="flex gap-2">
+            <input id="ghToken" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" class="flex-1 px-3 py-2 text-xs bg-[#0d1117] border border-gray-700 rounded text-white mono focus:border-emerald-500 focus:outline-none">
+            <button type="button" onclick="fetchExistingFiles()" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-xs text-gray-200 rounded border border-gray-700 whitespace-nowrap">
+              Load Repo Code
+            </button>
+          </div>
+        </div>
+      </div>
 
-    <div id="toast">Link Copied!</div>
-
-    <div class="secret-gear" id="gearBtn" onclick="openGearMenu()" title="Settings">⚙️</div>
-
-    <div class="modal-overlay" id="adminModal">
-        <div class="modal-box" id="loginBox">
-            <div class="modal-header">
-                <h3>🔒 Admin Access</h3>
-                <button class="close-btn" onclick="closeModal()">✖</button>
-            </div>
-            <div class="form-group">
-                <label>Enter Admin Password</label>
-                <input type="password" id="adminPassInput" placeholder="Password..." onkeydown="if(event.key==='Enter') verifyAdmin()">
-            </div>
-            <button class="action-btn" onclick="verifyAdmin()">Unlock Admin Panel</button>
+      <!-- 2. Bot Code Input (Paste / ZIP / File) -->
+      <div>
+        <h2 class="text-sm font-semibold text-white border-b border-gray-800 pb-2 mb-3">2. Bot Code (Paste Code, Upload .ZIP, or Upload .PY)</h2>
+        
+        <div class="grid grid-cols-3 gap-2 bg-[#0d1117] p-1 rounded-lg border border-gray-800 mb-3">
+          <button type="button" onclick="setCodeTab('paste')" id="tabPaste" class="py-1.5 text-xs font-semibold rounded bg-emerald-600 text-white">Paste Code</button>
+          <button type="button" onclick="setCodeTab('zip')" id="tabZip" class="py-1.5 text-xs font-semibold rounded text-gray-400 hover:text-white">Upload .ZIP</button>
+          <button type="button" onclick="setCodeTab('py')" id="tabPy" class="py-1.5 text-xs font-semibold rounded text-gray-400 hover:text-white">Upload .PY File</button>
         </div>
 
-        <div class="modal-box" id="dashboardBox" style="display:none;">
-            <div class="modal-header">
-                <h3>⚙️ DARK-X-CORNHUB Admin</h3>
-                <button class="close-btn" onclick="closeModal()">✖</button>
-            </div>
-
-            <!-- Bot Auto Sync & Channel Fix -->
-            <div class="form-group">
-                <label>1. Channel & Bot Sync (Fixes Channel Forward Issue)</label>
-                <button class="action-btn" id="syncBtn" onclick="fixAndSyncBot()">⚡ Fix Webhook & Sync Channel Videos</button>
-                <div class="status-log" id="syncLog"></div>
-                <small style="color:var(--text-dim); font-size:0.75rem;">
-                    <b>Important:</b> Channel mein bot ko Admin banate waqt <b>"Post Messages"</b> on rakhein. Button dabane ke baad channel mein 1 naya video forward karein!
-                </small>
-            </div>
-
-            <hr style="border:0; border-top:1px solid #27272a;">
-
-            <!-- Add Unlimited Size Video -->
-            <div class="form-group">
-                <label>2. Add Video Manually (Direct Link / Telegram Channel Post Link)</label>
-                <input type="text" id="customTitle" placeholder="Video Title...">
-                <input type="text" id="customUrl" placeholder="Direct MP4 Link OR Telegram Post Link (e.g. https://t.me/channel/123)">
-                <select id="customCat">
-                    <option value="CORN REAL">🌽 CORN REAL</option>
-                    <option value="HANTAI">🎌 HANTAI</option>
-                </select>
-                <button class="action-btn" onclick="addManualVideo()">➕ Add Video to Website</button>
-            </div>
-
-            <hr style="border:0; border-top:1px solid #27272a;">
-
-            <div class="form-group">
-                <label>3. Save Changes for All GitHub Visitors</label>
-                <div style="display:flex; gap:8px;">
-                    <button class="action-btn secondary" style="flex:1;" onclick="copyGlobalData()">📋 Copy Data JSON</button>
-                    <button class="action-btn secondary" style="flex:1; color:#ef4444;" onclick="logoutAdmin()">🔒 Lock Admin</button>
-                </div>
-            </div>
+        <div class="mb-3">
+          <label class="block text-xs text-gray-400 mb-1">Main Python File Name (Entry Script)</label>
+          <input id="entryFile" type="text" value="bot.py" placeholder="bot.py or main.py" class="w-full px-3 py-1.5 text-xs bg-[#0d1117] border border-gray-700 rounded text-white mono">
         </div>
-    </div>
 
-    <script>
-        const BOT_TOKEN = "8864793593:AAGNRUeo59XRw6Lo7lgwuw_18TgOhYL-beQ";
-        const ADMIN_PASS = "Ashif@1234";
-        const GLOBAL_SAVED_DATA = null;
+        <!-- Option A: Paste Code -->
+        <div id="boxPaste">
+          <label class="block text-xs text-gray-400 mb-1">Paste Python Bot Code Below:</label>
+          <textarea id="codeArea" rows="9" placeholder="# Yahan apna Telegram bot code paste karein..." class="w-full p-3 text-xs bg-[#0d1117] border border-gray-700 rounded text-emerald-400 mono focus:border-emerald-500 focus:outline-none"></textarea>
+        </div>
 
-        let isAdmin = false;
-        let activeCategory = "All";
-        const urlParams = new URLSearchParams(window.location.search);
-        let sharedVideoId = urlParams.get('v');
+        <!-- Option B: ZIP File Upload -->
+        <div id="boxZip" class="hidden">
+          <div class="border-2 border-dashed border-gray-700 rounded-lg p-6 text-center bg-[#0d1117]">
+            <input id="zipInput" type="file" accept=".zip" class="text-xs text-gray-300 file:mr-3 file:py-1.5 file:px-4 file:rounded file:border-0 file:bg-emerald-600 file:text-white cursor-pointer">
+            <p class="text-xs text-gray-400 mt-2">Pura Telegram Bot ZIP folder select karein. Saari files aur <code class="text-amber-300">requirements.txt</code> automatically extract ho jayengi.</p>
+          </div>
+        </div>
 
-        let db = JSON.parse(localStorage.getItem('darkx_cornhub_db')) || GLOBAL_SAVED_DATA || {
-            videos: {},
-            deletedIds: []
-        };
+        <!-- Option C: Single .PY File Upload -->
+        <div id="boxPy" class="hidden">
+          <div class="border-2 border-dashed border-gray-700 rounded-lg p-6 text-center bg-[#0d1117]">
+            <input id="pyInput" type="file" accept=".py" onchange="previewPyFile(this)" class="text-xs text-gray-300 file:mr-3 file:py-1.5 file:px-4 file:rounded file:border-0 file:bg-emerald-600 file:text-white cursor-pointer">
+            <p class="text-xs text-gray-400 mt-2">Apni <code class="text-emerald-400">.py</code> file select karein (code niche editor mein bhi dikhega).</p>
+          </div>
+        </div>
+      </div>
 
-        Object.values(db.videos).forEach(v => {
-            if (v.category !== "HANTAI" && v.category !== "CORN REAL") {
-                v.category = "CORN REAL";
+      <!-- 3. requirements.txt Input (Paste / File) -->
+      <div>
+        <h2 class="text-sm font-semibold text-white border-b border-gray-800 pb-2 mb-3">3. Dependencies (<code class="text-amber-300">requirements.txt</code> View / Paste / Upload)</h2>
+        
+        <div class="grid grid-cols-2 gap-2 bg-[#0d1117] p-1 rounded-lg border border-gray-800 mb-3">
+          <button type="button" onclick="setReqTab('paste')" id="reqTabPaste" class="py-1.5 text-xs font-semibold rounded bg-emerald-600 text-white">Paste / View requirements.txt</button>
+          <button type="button" onclick="setReqTab('file')" id="reqTabFile" class="py-1.5 text-xs font-semibold rounded text-gray-400 hover:text-white">Upload requirements.txt File</button>
+        </div>
+
+        <div id="reqBoxPaste">
+          <textarea id="reqArea" rows="4" placeholder="pyTelegramBotAPI&#10;python-telegram-bot&#10;aiogram&#10;pyrogram&#10;tgcrypto" class="w-full p-3 text-xs bg-[#0d1117] border border-gray-700 rounded text-amber-300 mono focus:border-emerald-500 focus:outline-none"></textarea>
+        </div>
+
+        <div id="reqBoxFile" class="hidden">
+          <div class="border-2 border-dashed border-gray-700 rounded-lg p-4 text-center bg-[#0d1117]">
+            <input id="reqFileInput" type="file" accept=".txt" onchange="previewReqFile(this)" class="text-xs text-gray-300 file:mr-3 file:py-1.5 file:px-4 file:rounded file:border-0 file:bg-emerald-600 file:text-white cursor-pointer">
+            <p class="text-xs text-gray-400 mt-2">File select karne par uske packages automatically load ho jayenge.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Environment Variables -->
+      <div>
+        <h2 class="text-sm font-semibold text-white border-b border-gray-800 pb-2 mb-2">4. Environment Variables (Optional <code class="text-cyan-300">.env</code>)</h2>
+        <textarea id="envArea" rows="2" placeholder="BOT_TOKEN=123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11" class="w-full p-2.5 text-xs bg-[#0d1117] border border-gray-700 rounded text-cyan-300 mono focus:border-emerald-500 focus:outline-none"></textarea>
+        <p class="text-[11px] text-gray-500 mt-1">Security Tip: Agar aapka Repo <b>Public</b> hai, to yahan token na daalein; token ko GitHub Repo ke <b>Settings → Secrets</b> mein <code>BOT_TOKEN</code> naam se save karein.</p>
+      </div>
+
+      <button onclick="deployAndStartBot()" id="deployBtn" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm rounded-lg shadow-lg transition">
+        🚀 Upload All Files & Start Telegram Bot 24/7
+      </button>
+    </section>
+
+    <!-- Right Panel: Controls & Live Console (5 Columns) -->
+    <section class="lg:col-span-5 space-y-6">
+      <div class="bg-[#161b22] border border-gray-800 rounded-xl p-5 shadow-lg">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-sm font-semibold text-white">Bot Process Control</h2>
+          <button onclick="checkRuns()" class="text-xs text-blue-400 hover:underline">↻ Refresh Status</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 mb-4">
+          <button onclick="triggerWorkflow()" class="py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded shadow">
+            ▶ Start / Restart Bot
+          </button>
+          <button onclick="stopAllRuns()" class="py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded shadow">
+            ⏹ Stop Bot
+          </button>
+        </div>
+
+        <div id="runsList" class="space-y-2 text-xs">
+          <p class="text-center py-4 text-gray-500">GitHub details bharne ke baad yahan live running status dikhega.</p>
+        </div>
+      </div>
+
+      <div class="bg-[#161b22] border border-gray-800 rounded-xl p-5 shadow-lg">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-sm font-semibold text-white">Live Deployment Console</h3>
+          <button onclick="document.getElementById('statusConsole').textContent='Ready.'" class="text-[11px] text-gray-400 hover:text-white">Clear</button>
+        </div>
+        <pre id="statusConsole" class="w-full h-80 p-3 bg-black border border-gray-800 rounded-lg text-xs text-emerald-400 mono overflow-y-auto whitespace-pre-wrap">System Ready. Apna code ya ZIP select karein aur Deploy dabayein.</pre>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let currentCodeMode = 'paste';
+    let currentReqMode = 'paste';
+
+    // Automatic GitHub Actions Workflow YAML (includes actions: write for auto-restart)
+    const WORKFLOW_YAML = `name: Telegram Bot Runner 24/7
+
+on:
+  workflow_dispatch:
+    inputs:
+      entry_file:
+        description: 'Main Python File'
+        required: false
+        default: 'bot.py'
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  run-telegram-bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install requirements.txt
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
+
+      - name: Run Telegram Bot Unbuffered
+        timeout-minutes: 340
+        env:
+          PYTHONUNBUFFERED: "1"
+          BOT_TOKEN: \${{ secrets.BOT_TOKEN }}
+        run: |
+          if [ -f .env ]; then
+            set -a
+            . ./.env
+            set +a
+          fi
+          ENTRY="\${{ github.event.inputs.entry_file }}"
+          if [ -z "$ENTRY" ]; then ENTRY="bot.py"; fi
+          echo "Launching $ENTRY..."
+          python -u "$ENTRY"
+
+      - name: Auto-Renew Bot Session
+        if: \${{ !cancelled() }}
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          gh workflow run bot.yml --ref \${{ github.ref_name }} -f entry_file="\${{ github.event.inputs.entry_file }}" |
+
+| true
+`;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      ['ghOwner', 'ghRepo', 'ghBranch', 'ghToken'].forEach(id => {
+        if (localStorage.getItem(id)) document.getElementById(id).value = localStorage.getItem(id);
+      });
+      updateActionsLink();
+      checkRuns();
+    });
+
+    function saveCreds() {
+      ['ghOwner', 'ghRepo', 'ghBranch', 'ghToken'].forEach(id => {
+        localStorage.setItem(id, document.getElementById(id).value.trim());
+      });
+      updateActionsLink();
+    }
+
+    function updateActionsLink() {
+      const owner = document.getElementById('ghOwner').value.trim();
+      const repo = document.getElementById('ghRepo').value.trim();
+      if (owner && repo) {
+        document.getElementById('actionsLink').href = `https://github.com/${owner}/${repo}/actions`;
+      }
+    }
+
+    function logMsg(msg) {
+      const box = document.getElementById('statusConsole');
+      const time = new Date().toLocaleTimeString();
+      box.textContent += `\n[${time}] ${msg}`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      for (let i = 0; i < bytes.byteLength; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    function base64ToUtf8(b64) {
+      const binary = atob(b64.replace(/\s/g, ''));
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new TextDecoder().decode(bytes);
+    }
+
+    function setCodeTab(mode) {
+      currentCodeMode = mode;
+      document.getElementById('boxPaste').classList.toggle('hidden', mode !== 'paste');
+      document.getElementById('boxZip').classList.toggle('hidden', mode !== 'zip');
+      document.getElementById('boxPy').classList.toggle('hidden', mode !== 'py');
+      ['Paste', 'Zip', 'Py'].forEach(m => {
+        document.getElementById('tab' + m).className = (m.toLowerCase() === mode)
+          ? 'py-1.5 text-xs font-semibold rounded bg-emerald-600 text-white'
+          : 'py-1.5 text-xs font-semibold rounded text-gray-400 hover:text-white';
+      });
+    }
+
+    function setReqTab(mode) {
+      currentReqMode = mode;
+      document.getElementById('reqBoxPaste').classList.toggle('hidden', mode !== 'paste');
+      document.getElementById('reqBoxFile').classList.toggle('hidden', mode !== 'file');
+      document.getElementById('reqTabPaste').className = mode === 'paste'
+        ? 'py-1.5 text-xs font-semibold rounded bg-emerald-600 text-white'
+        : 'py-1.5 text-xs font-semibold rounded text-gray-400 hover:text-white';
+      document.getElementById('reqTabFile').className = mode === 'file'
+        ? 'py-1.5 text-xs font-semibold rounded bg-emerald-600 text-white'
+        : 'py-1.5 text-xs font-semibold rounded text-gray-400 hover:text-white';
+    }
+
+    async function previewPyFile(input) {
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        document.getElementById('entryFile').value = file.name;
+        const text = await file.text();
+        document.getElementById('codeArea').value = text;
+        logMsg(`Loaded '${file.name}' into code editor.`);
+      }
+    }
+
+    async function previewReqFile(input) {
+      if (input.files && input.files[0]) {
+        const text = await input.files[0].text();
+        document.getElementById('reqArea').value = text;
+        setReqTab('paste');
+        logMsg(`Loaded requirements.txt content into editor.`);
+      }
+    }
+
+    function loadDemoBot() {
+      setCodeTab('paste');
+      setReqTab('paste');
+      document.getElementById('entryFile').value = 'bot.py';
+      document.getElementById('reqArea').value = 'pyTelegramBotAPI\nrequests';
+      document.getElementById('codeArea').value = `import os
+import telebot
+
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "PASTE_YOUR_BOT_TOKEN_HERE")
+bot = telebot.TeleBot(BOT_TOKEN)
+
+@bot.message_handler(commands=['start', 'help'])
+def send_welcome(message):
+    bot.reply_to(message, "✅ Namaste! Mera Telegram Bot GitHub Hosting Panel se 24/7 chal raha hai!")
+
+@bot.message_handler(func=lambda msg: True)
+def echo_all(message):
+    bot.reply_to(message, f"Aapne likha: {message.text}")
+
+print("Bot polling started successfully...")
+bot.infinity_polling()`;
+      logMsg('Sample Telegram bot code and requirements.txt loaded!');
+    }
+
+    async function uploadFileToGitHub(owner, repo, branch, token, path, contentBase64) {
+      const url = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+      const headers = {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+
+      let sha = null;
+      const getRes = await fetch(`${url}?ref=${branch}`, { headers });
+      if (getRes.ok) {
+        const getJson = await getRes.json();
+        sha = getJson.sha;
+      }
+
+      const body = {
+        message: `Deploy ${path} via Telegram Bot Web Panel`,
+        content: contentBase64,
+        branch: branch
+      };
+      if (sha) body.sha = sha;
+
+      const putRes = await fetch(url, { method: 'PUT', headers, body: JSON.stringify(body) });
+      if (!putRes.ok) {
+        const err = await putRes.json().catch(() => ({}));
+        throw new Error(`Upload failed for ${path}: ${err.message |
+
+| putRes.status}`);
+      }
+      logMsg(`✔ Uploaded to GitHub: ${path}`);
+    }
+
+    async function fetchExistingFiles() {
+      saveCreds();
+      const owner = document.getElementById('ghOwner').value.trim();
+      const repo = document.getElementById('ghRepo').value.trim();
+      const branch = document.getElementById('ghBranch').value.trim() |
+
+| 'main';
+      const token = document.getElementById('ghToken').value.trim();
+      const entryFile = document.getElementById('entryFile').value.trim() |
+
+| 'bot.py';
+
+      if (!owner |
+
+| !repo |
+| !token) return alert('Pehle GitHub Username, Repo aur Token bharein!');
+      const headers = { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' };
+
+      logMsg(`Fetching ${entryFile} and requirements.txt from repo...`);
+      const codeRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${entryFile}?ref=${branch}`, { headers });
+      if (codeRes.ok) {
+        const data = await codeRes.json();
+        document.getElementById('codeArea').value = base64ToUtf8(data.content);
+        logMsg(`✔ Loaded ${entryFile} from repository.`);
+      } else {
+        logMsg(`ℹ ${entryFile} repo mein nahi mili.`);
+      }
+
+      const reqRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/requirements.txt?ref=${branch}`, { headers });
+      if (reqRes.ok) {
+        const data = await reqRes.json();
+        document.getElementById('reqArea').value = base64ToUtf8(data.content);
+        logMsg(`✔ Loaded requirements.txt from repository.`);
+      }
+      checkRuns();
+    }
+
+    async function deployAndStartBot() {
+      saveCreds();
+      const owner = document.getElementById('ghOwner').value.trim();
+      const repo = document.getElementById('ghRepo').value.trim();
+      const branch = document.getElementById('ghBranch').value.trim() |
+
+| 'main';
+      const token = document.getElementById('ghToken').value.trim();
+      const entryFile = document.getElementById('entryFile').value.trim() |
+
+| 'bot.py';
+
+      if (!owner |
+
+| !repo |
+| !token) {
+        return alert('Kripaya GitHub Username, Repository Name aur Personal Access Token bharein!');
+      }
+
+      const btn = document.getElementById('deployBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ Uploading Files to GitHub...';
+
+      try {
+        logMsg('=== Starting GitHub Bot Deployment ===');
+
+        // 1. Auto-create/update .github/workflows/bot.yml
+        await uploadFileToGitHub(owner, repo, branch, token, '.github/workflows/bot.yml', utf8ToBase64(WORKFLOW_YAML));
+
+        // 2. Upload Bot Code (Paste / PY / ZIP)
+        if (currentCodeMode === 'paste' |
+
+| currentCodeMode === 'py') {
+          const code = document.getElementById('codeArea').value;
+          if (!code.trim()) throw new Error('Bot code khali hai! Code paste karein ya file chunein.');
+          await uploadFileToGitHub(owner, repo, branch, token, entryFile, utf8ToBase64(code));
+        } else if (currentCodeMode === 'zip') {
+          const file = document.getElementById('zipInput').files[0];
+          if (!file) throw new Error('Kripaya ek .ZIP file select karein!');
+          logMsg(`Extracting ZIP file: ${file.name}...`);
+          const zip = await JSZip.loadAsync(file);
+          const entries = Object.keys(zip.files);
+
+          const validFiles = entries.filter(f => !zip.files[f].dir && !f.includes('__MACOSX') && !f.startsWith('.'));
+          const firstFolders = new Set(validFiles.map(f => f.includes('/') ? f.split('/')[0] : null));
+          const stripRoot = (firstFolders.size === 1 && !firstFolders.has(null));
+
+          for (const filename of validFiles) {
+            const cleanPath = stripRoot ? filename.split('/').slice(1).join('/') : filename;
+            if (!cleanPath) continue;
+            const base64Data = await zip.files[filename].async('base64');
+            await uploadFileToGitHub(owner, repo, branch, token, cleanPath, base64Data);
+            if (cleanPath === 'requirements.txt') {
+              const reqTxt = await zip.files[filename].async('string');
+              document.getElementById('reqArea').value = reqTxt;
             }
+          }
+        }
+
+        // 3. Upload requirements.txt if provided
+        const reqText = document.getElementById('reqArea').value.trim();
+        if (reqText) {
+          await uploadFileToGitHub(owner, repo, branch, token, 'requirements.txt', utf8ToBase64(reqText + '\n'));
+        }
+
+        // 4. Upload .env if provided
+        const envText = document.getElementById('envArea').value.trim();
+        if (envText) {
+          await uploadFileToGitHub(owner, repo, branch, token, '.env', utf8ToBase64(envText + '\n'));
+        }
+
+        // 5. Trigger GitHub Actions Runner
+        await triggerWorkflow();
+
+      } catch (err) {
+        logMsg(`❌ Error: ${err.message}`);
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🚀 Upload All Files & Start Telegram Bot 24/7';
+      }
+    }
+
+    async function triggerWorkflow() {
+      saveCreds();
+      const owner = document.getElementById('ghOwner').value.trim();
+      const repo = document.getElementById('ghRepo').value.trim();
+      const branch = document.getElementById('ghBranch').value.trim() |
+
+| 'main';
+      const token = document.getElementById('ghToken').value.trim();
+      const entryFile = document.getElementById('entryFile').value.trim() |
+
+| 'bot.py';
+
+      logMsg(`Starting bot workflow with entry file: ${entryFile}...`);
+      const url = `https://api.github.com/repos/${owner}/${repo}/actions/workflows/bot.yml/dispatches`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ ref: branch, inputs: { entry_file: entryFile } })
+      });
+
+      if (res.status === 204) {
+        logMsg('✅ Bot successfully started on GitHub Actions! Status refreshing in 4 seconds...');
+        setTimeout(checkRuns, 4000);
+      } else {
+        const err = await res.json().catch(() => ({}));
+        logMsg(`⚠ Workflow trigger response (${res.status}): ${err.message |
+
+| 'Check token workflow scope'}`);
+      }
+    }
+
+    async function checkRuns() {
+      const owner = document.getElementById('ghOwner').value.trim();
+      const repo = document.getElementById('ghRepo').value.trim();
+      const token = document.getElementById('ghToken').value.trim();
+      if (!owner |
+
+| !repo |
+| !token) return;
+
+      const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/actions/runs?per_page=5`, {
+        headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' }
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      const runs = data.workflow_runs |
+
+| [];
+      const container = document.getElementById('runsList');
+
+      if (runs.length === 0) {
+        container.innerHTML = '<p class="text-center py-4 text-gray-500">Abhi koi bot run nahi ho raha hai.</p>';
+        return;
+      }
+
+      container.innerHTML = runs.map(r => {
+        const color = r.status === 'in_progress' ? 'text-emerald-400' : r.status === 'queued' ? 'text-amber-300' : 'text-gray-400';
+        return `
+          <div class="p-3 rounded-lg bg-[#0d1117] border border-gray-800 flex items-center justify-between">
+            <div>
+              <div class="font-semibold text-white">${r.name} #${r.run_number}</div>
+              <div class="text-[11px] text-gray-400">Status: <span class="${color} uppercase font-bold">${r.status}</span> ${r.conclusion ? `(${r.conclusion})` : ''}</div>
+            </div>
+            <a href="${r.html_url}" target="_blank" class="px-2.5 py-1 bg-gray-800 hover:bg-gray-700 text-blue-400 rounded text-xs border border-gray-700">
+              Live Terminal ↗
+            </a>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function stopAllRuns() {
+      const owner = document.getElementById('ghOwner').value.trim();
+      const repo = document.getElementById('ghRepo').value.trim();
+      const token = document.getElementById('ghToken').value.trim();
+      if (!owner |
+
+| !repo |
+| !token) return;
+
+      logMsg('Stopping active bot runs...');
+      for (const status of ['in_progress', 'queued']) {
+        const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/actions/runs?status=${status}`, {
+          headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' }
         });
+        if (!res.ok) continue;
+        const data = await res.json();
+        for (const run of (data.workflow_runs |
 
-        function saveDB() {
-            localStorage.setItem('darkx_cornhub_db', JSON.stringify(db));
+| [])) {
+          await fetch(`https://api.github.com/repos/${owner}/${repo}/actions/runs/${run.id}/cancel`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' }
+          });
+          logMsg(`🛑 Stopped Run #${run.run_number}`);
         }
-
-        function showToast(msg) {
-            const t = document.getElementById('toast');
-            t.innerText = msg;
-            t.style.display = 'block';
-            setTimeout(() => { t.style.display = 'none'; }, 2500);
-        }
-
-        function logStatus(msg) {
-            const box = document.getElementById('syncLog');
-            if (!box) return;
-            box.style.display = 'block';
-            box.innerHTML += `<div>> ${msg}</div>`;
-            box.scrollTop = box.scrollHeight;
-        }
-
-        // ==========================================
-        // FIX WEBHOOK + FORCE CHANNEL_POST SYNC
-        // ==========================================
-        async function fixAndSyncBot() {
-            const logBox = document.getElementById('syncLog');
-            if (logBox) logBox.innerHTML = '';
-            logStatus("Removing any old webhook...");
-
-            try {
-                await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/deleteWebhook?drop_pending_updates=false`);
-                logStatus("Webhook cleared! Requesting channel_post & message updates...");
-                await syncBotVideos(false);
-            } catch (e) {
-                logStatus("Error: " + e.message);
-            }
-        }
-
-        async function syncBotVideos(silent = false) {
-            const syncBtn = document.getElementById('syncBtn');
-            if (syncBtn) syncBtn.innerText = "⏳ Syncing Channel & Bot...";
-
-            try {
-                // Explicitly ask Telegram for channel_post, edited_channel_post, and message
-                const allowed = encodeURIComponent(JSON.stringify(["message", "channel_post", "edited_message", "edited_channel_post"]));
-                const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getUpdates?limit=100&allowed_updates=${allowed}`);
-                const data = await res.json();
-
-                if (!data.ok) {
-                    if (!silent) logStatus("Bot API Error: " + data.description);
-                    if (syncBtn) syncBtn.innerText = "⚡ Fix Webhook & Sync Channel Videos";
-                    return;
-                }
-
-                if (!silent) logStatus(`Total raw updates received from Telegram: ${data.result.length}`);
-
-                let newCount = 0;
-                let videoFoundInUpdates = 0;
-
-                for (const item of data.result) {
-                    const msg = item.channel_post || item.edited_channel_post || item.message || item.edited_message;
-                    if (!msg) continue;
-
-                    // Detect regular video, document video, or animation/gif
-                    const videoObj = msg.video ||
-                        (msg.document && msg.document.mime_type && msg.document.mime_type.startsWith('video/') ? msg.document : null) ||
-                        msg.animation;
-
-                    if (videoObj) {
-                        videoFoundInUpdates++;
-                        const uniqueId = videoObj.file_unique_id;
-
-                        // If user previously deleted it, restore it if they manually clicked Sync
-                        if (!silent && db.deletedIds.includes(uniqueId)) {
-                            db.deletedIds = db.deletedIds.filter(id => id !== uniqueId);
-                        }
-                        if (db.deletedIds.includes(uniqueId)) continue;
-
-                        const sizeMB = videoObj.file_size ? (videoObj.file_size / (1024 * 1024)).toFixed(1) : "HD";
-                        const isPublicChannel = msg.chat && msg.chat.username;
-                        const tgPostLink = isPublicChannel ? `https://t.me/${msg.chat.username}/${msg.message_id}` : null;
-                        const chatTitle = msg.chat && msg.chat.title ? `[${msg.chat.title}] ` : "";
-                        const rawTitle = msg.caption || videoObj.file_name || `${chatTitle}DARK-X Video #${msg.message_id}`;
-
-                        const autoCat = rawTitle.toLowerCase().includes("hantai") || rawTitle.toLowerCase().includes("hentai")
-                            ? "HANTAI"
-                            : "CORN REAL";
-
-                        if (!db.videos[uniqueId]) {
-                            db.videos[uniqueId] = {
-                                uniqueId: uniqueId,
-                                fileId: videoObj.file_id,
-                                title: rawTitle,
-                                date: new Date(msg.date * 1000).toLocaleDateString(),
-                                size: sizeMB === "HD" ? "HD" : sizeMB + " MB",
-                                category: autoCat,
-                                tgPostLink: tgPostLink,
-                                customUrl: null,
-                                hidden: false
-                            };
-                            newCount++;
-                        } else {
-                            db.videos[uniqueId].fileId = videoObj.file_id;
-                            if (tgPostLink) db.videos[uniqueId].tgPostLink = tgPostLink;
-                        }
-                    }
-                }
-
-                saveDB();
-                renderGrid();
-
-                if (!silent) {
-                    logStatus(`Videos detected in updates: ${videoFoundInUpdates} | Newly added: ${newCount}`);
-                    if (videoFoundInUpdates === 0) {
-                        logStatus("⚠️ Bot ko abhi tak koi video update nahi mila! Ab apne Channel mein 1 NAYA video forward karein aur phir yeh button dabayein.");
-                    } else {
-                        showToast(`✅ Synced! (${newCount} New Videos)`);
-                    }
-                }
-
-                if (syncBtn) {
-                    syncBtn.innerText = newCount > 0 ? `✅ Added ${newCount} New Videos!` : "⚡ Fix Webhook & Sync Channel Videos";
-                }
-            } catch (e) {
-                console.error(e);
-                if (!silent) logStatus("Network Error: " + e.message);
-                if (syncBtn) syncBtn.innerText = "⚡ Fix Webhook & Sync Channel Videos";
-            }
-        }
-
-        // ==========================================
-        // VIDEO STREAMING ENGINE
-        // ==========================================
-        async function loadAndPlay(uniqueId, btnEl) {
-            const v = db.videos[uniqueId];
-            if (!v) return;
-
-            const box = document.getElementById(`player_box_${uniqueId}`);
-            btnEl.innerText = "⏳ Loading Stream...";
-
-            if (v.customUrl) {
-                if (v.customUrl.includes("t.me/")) {
-                    renderTelegramEmbed(box, v.customUrl);
-                } else {
-                    box.innerHTML = `<video src="${v.customUrl}" controls autoplay playsinline></video>`;
-                }
-                return;
-            }
-
-            if (v.fileId) {
-                try {
-                    const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getFile?file_id=${v.fileId}`);
-                    const data = await res.json();
-
-                    if (data.ok && data.result.file_path) {
-                        const streamUrl = `https://api.telegram.org/file/bot${BOT_TOKEN}/${data.result.file_path}`;
-                        box.innerHTML = `<video src="${streamUrl}" controls autoplay playsinline></video>`;
-                        return;
-                    }
-                } catch (err) {
-                    console.error(err);
-                }
-            }
-
-            if (v.tgPostLink) {
-                renderTelegramEmbed(box, v.tgPostLink);
-                return;
-            }
-
-            alert("⚠️ Yeh video 20MB se bada hai aur Private Channel/Chat se aaya hai!\n\n20MB+ video chalane ke liye apne Channel ko PUBLIC rakhein (taki uska @username ho) ya Admin panel mein Direct Link dalein.");
-            btnEl.innerText = "▶️ Play Video";
-        }
-
-        function renderTelegramEmbed(container, postUrl) {
-            const cleanPath = postUrl.replace("https://t.me/", "").replace("http://t.me/", "").split("?")[0];
-            container.innerHTML = `
-                <iframe src="https://t.me/${cleanPath}?embed=1&mode=tme" 
-                        allowfullscreen 
-                        scrolling="no" 
-                        style="width:100%; height:100%; border:none; background:#000;">
-                </iframe>`;
-        }
-
-        // ==========================================
-        // SHARE FUNCTIONS
-        // ==========================================
-        function getShareUrl(uniqueId) {
-            const baseUrl = window.location.origin + window.location.pathname;
-            return `${baseUrl}?v=${encodeURIComponent(uniqueId)}`;
-        }
-
-        async function shareVideo(uniqueId) {
-            const v = db.videos[uniqueId];
-            if (!v) return;
-            const shareUrl = getShareUrl(uniqueId);
-            const shareText = `🔥 Watch "${v.title}" (${v.category}) on DARK-X-CORNHUB!`;
-
-            if (navigator.share) {
-                try {
-                    await navigator.share({ title: 'DARK-X-CORNHUB', text: shareText, url: shareUrl });
-                    return;
-                } catch (err) {}
-            }
-
-            navigator.clipboard.writeText(`${shareText}\n${shareUrl}`).then(() => {
-                showToast("🔗 Video Share Link Copied!");
-            });
-        }
-
-        function shareOnTelegram(uniqueId) {
-            const v = db.videos[uniqueId];
-            if (!v) return;
-            const shareUrl = v.tgPostLink || getShareUrl(uniqueId);
-            const text = `🔥 Watch: ${v.title} [${v.category}]\n🎬 DARK-X-CORNHUB`;
-            const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(text)}`;
-            window.open(tgUrl, '_blank');
-        }
-
-        // ==========================================
-        // RENDER GRID
-        // ==========================================
-        function renderGrid() {
-            const grid = document.getElementById('videoGrid');
-            const search = document.getElementById('searchInput').value.toLowerCase();
-
-            let list = Object.values(db.videos).reverse().filter(v => {
-                if (!isAdmin && v.hidden) return false;
-                if (activeCategory !== "All" && v.category !== activeCategory) return false;
-                return v.title.toLowerCase().includes(search);
-            });
-
-            if (sharedVideoId && db.videos[sharedVideoId]) {
-                list = list.sort((a, b) => (a.uniqueId === sharedVideoId ? -1 : b.uniqueId === sharedVideoId ? 1 : 0));
-            }
-
-            if (list.length === 0) {
-                grid.innerHTML = `
-                    <div class="empty-box">
-                        <h2>No Videos Found in ${activeCategory}</h2>
-                        <p style="margin-top:8px;">Channel ya Bot mein NAYA video forward karein, ya ⚙️ Settings se Sync karein.</p>
-                    </div>`;
-                return;
-            }
-
-            grid.innerHTML = list.map(v => `
-                <div class="video-card ${v.hidden ? 'is-hidden' : ''} ${v.uniqueId === sharedVideoId ? 'shared-highlight' : ''}">
-                    <div class="player-wrapper" id="player_box_${v.uniqueId}">
-                        <button class="play-overlay-btn" onclick="loadAndPlay('${v.uniqueId}', this)">
-                            ▶️ Play Video
-                        </button>
-                        <span class="badge-size">${escapeHtml(v.size || 'HD')}</span>
-                    </div>
-
-                    <div class="card-info">
-                        <div class="video-title">${escapeHtml(v.title)}</div>
-                        <div class="video-meta">
-                            <span>📅 ${v.date}</span>
-                            <span style="color:var(--brand-orange); font-weight:700;">
-                                ${v.category === 'HANTAI' ? '🎌 HANTAI' : '🌽 CORN REAL'}
-                            </span>
-                        </div>
-
-                        <div class="share-row">
-                            <button class="share-btn" onclick="shareVideo('${v.uniqueId}')">
-                                🔗 Share Link
-                            </button>
-                            <button class="share-btn tg-btn" onclick="shareOnTelegram('${v.uniqueId}')">
-                                ✈️ Share to TG
-                            </button>
-                        </div>
-
-                        <div class="card-admin-tools" style="display: ${isAdmin ? 'flex' : 'none'}">
-                            <input type="text" id="title_in_${v.uniqueId}" value="${escapeHtml(v.title)}" placeholder="Edit Title...">
-                            <select id="cat_in_${v.uniqueId}">
-                                <option value="CORN REAL" ${v.category === 'CORN REAL' ? 'selected' : ''}>🌽 CORN REAL</option>
-                                <option value="HANTAI" ${v.category === 'HANTAI' ? 'selected' : ''}>🎌 HANTAI</option>
-                            </select>
-                            <input type="text" id="url_in_${v.uniqueId}" value="${escapeHtml(v.customUrl || v.tgPostLink || '')}" placeholder="Optional: Direct MP4 or t.me/channel/123 link">
-                            <div class="admin-btn-row">
-                                <button class="btn-sm btn-save" onclick="saveCardEdits('${v.uniqueId}')">💾 Save</button>
-                                <button class="btn-sm btn-hide" onclick="toggleHideVideo('${v.uniqueId}')">${v.hidden ? '👁️ Show' : '🙈 Hide'}</button>
-                                <button class="btn-sm btn-del" onclick="deleteVideoItem('${v.uniqueId}')">🗑️ Delete</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function filterCat(cat, el) {
-            activeCategory = cat;
-            sharedVideoId = null;
-            document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
-            if (el) el.classList.add('active');
-            renderGrid();
-        }
-
-        function resetFilter() {
-            filterCat('All', document.getElementById('pill_All'));
-        }
-
-        function openGearMenu() {
-            document.getElementById('adminModal').style.display = 'flex';
-            if (isAdmin) {
-                document.getElementById('loginBox').style.display = 'none';
-                document.getElementById('dashboardBox').style.display = 'flex';
-            } else {
-                document.getElementById('loginBox').style.display = 'flex';
-                document.getElementById('dashboardBox').style.display = 'none';
-                document.getElementById('adminPassInput').focus();
-            }
-        }
-
-        function closeModal() {
-            document.getElementById('adminModal').style.display = 'none';
-        }
-
-        function verifyAdmin() {
-            const pass = document.getElementById('adminPassInput').value;
-            if (pass === ADMIN_PASS) {
-                isAdmin = true;
-                document.getElementById('adminPassInput').value = '';
-                document.getElementById('gearBtn').classList.add('active-admin');
-                document.getElementById('loginBox').style.display = 'none';
-                document.getElementById('dashboardBox').style.display = 'flex';
-                renderGrid();
-            } else {
-                alert("❌ Wrong Admin Password!");
-            }
-        }
-
-        function logoutAdmin() {
-            isAdmin = false;
-            document.getElementById('gearBtn').classList.remove('active-admin');
-            closeModal();
-            renderGrid();
-        }
-
-        function addManualVideo() {
-            const title = document.getElementById('customTitle').value.trim();
-            const url = document.getElementById('customUrl').value.trim();
-            const cat = document.getElementById('customCat').value;
-
-            if (!title || !url) {
-                alert("Please enter both Title and Video Link!");
-                return;
-            }
-
-            const id = "custom_" + Date.now();
-            db.videos[id] = {
-                uniqueId: id,
-                fileId: null,
-                title: title,
-                date: new Date().toLocaleDateString(),
-                size: "FULL HD",
-                category: cat,
-                customUrl: url,
-                hidden: false
-            };
-
-            saveDB();
-            renderGrid();
-            document.getElementById('customTitle').value = '';
-            document.getElementById('customUrl').value = '';
-            showToast("✅ Video Added Successfully!");
-        }
-
-        function saveCardEdits(id) {
-            const newTitle = document.getElementById(`title_in_${id}`).value.trim();
-            const newCat = document.getElementById(`cat_in_${id}`).value;
-            const newUrl = document.getElementById(`url_in_${id}`).value.trim();
-            if (db.videos[id]) {
-                if (newTitle) db.videos[id].title = newTitle;
-                db.videos[id].category = newCat;
-                db.videos[id].customUrl = newUrl || null;
-                saveDB();
-                renderGrid();
-                showToast("💾 Video Updated!");
-            }
-        }
-
-        function toggleHideVideo(id) {
-            if (db.videos[id]) {
-                db.videos[id].hidden = !db.videos[id].hidden;
-                saveDB();
-                renderGrid();
-            }
-        }
-
-        function deleteVideoItem(id) {
-            if (confirm("Delete this video permanently from website?")) {
-                delete db.videos[id];
-                if (!db.deletedIds.includes(id)) db.deletedIds.push(id);
-                saveDB();
-                renderGrid();
-            }
-        }
-
-        function copyGlobalData() {
-            navigator.clipboard.writeText(JSON.stringify(db)).then(() => {
-                alert("✅ Copied!\n\nPaste this in place of 'null' at 'const GLOBAL_SAVED_DATA = null;' inside index.html so all GitHub visitors see your customized videos.");
-            });
-        }
-
-        function escapeHtml(str) {
-            return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-        }
-
-        window.onload = () => {
-            renderGrid();
-            syncBotVideos(true);
-        };
-    </script>
+      }
+      setTimeout(checkRuns, 3000);
+    }
+  </script>
 </body>
 </html>
