@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GitHub Telegram Bot Hosting Panel</title>
+  <title>GitHub Bot Hosting Panel (Python + Node.js)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
@@ -18,16 +18,19 @@
       <div class="flex items-center space-x-3">
         <div class="w-9 h-9 rounded-lg bg-emerald-600 flex items-center justify-center font-bold text-white shadow">TG</div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold text-white">GitHub Telegram Bot Hosting Website</h1>
-          <p class="text-xs text-gray-400">ZIP Upload • Direct .PY Upload • Code & requirements.txt Paste</p>
+          <h1 class="text-base sm:text-lg font-bold text-white">GitHub Telegram Bot Hosting (Python + JS)</h1>
+          <p class="text-xs text-gray-400">Auto-Restart • Persistent Cache • ZIP, .PY, .JS & Deps Support</p>
         </div>
       </div>
-      <div class="flex items-center space-x-2">
+      <div class="flex flex-wrap items-center gap-2">
         <button type="button" onclick="loadDemoBot()" class="text-xs px-3 py-1.5 rounded bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 border border-blue-500/30">
-          Load Sample Bot
+          Sample Python Bot
+        </button>
+        <button type="button" onclick="loadDemoNodeBot()" class="text-xs px-3 py-1.5 rounded bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/30">
+          Sample JS Bot
         </button>
         <a id="actionsLink" href="https://github.com/ashifansari96011-wq/DARK-X-CORNHUB/actions" target="_blank" class="text-xs px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-emerald-400 border border-gray-700">
-          Live GitHub Actions ↗
+          Live Actions ↗
         </a>
       </div>
     </div>
@@ -39,7 +42,7 @@
       
       <!-- 1. GitHub Connection -->
       <div>
-        <h2 class="text-sm font-semibold text-white border-b border-gray-800 pb-2 mb-3">1. GitHub Account & Repo Setup (Pre-Filled)</h2>
+        <h2 class="text-sm font-semibold text-white border-b border-gray-800 pb-2 mb-3">1. GitHub Account & Repo Setup</h2>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
           <div>
             <label class="block text-xs text-gray-400 mb-1">GitHub Username</label>
@@ -55,85 +58,86 @@
           </div>
         </div>
         <div>
-          <label class="block text-xs text-gray-400 mb-1">GitHub Token (Sirf 1 baar paste karein, aapke phone mein safe save hoga)</label>
+          <label class="block text-xs text-gray-400 mb-1">GitHub Token (Classic Token with <code class="text-amber-300">repo</code> & <code class="text-amber-300">workflow</code>)</label>
           <div class="flex gap-2">
             <input id="ghToken" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" class="flex-1 px-3 py-2 text-xs bg-[#0d1117] border border-gray-700 rounded text-white mono focus:border-emerald-500 focus:outline-none">
             <button type="button" onclick="fetchExistingFiles()" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-xs text-gray-200 rounded border border-gray-700 whitespace-nowrap">
               Test & Load
             </button>
           </div>
-          <p class="text-[11px] text-amber-300/80 mt-1">Tip: Bot code secret rakhne ke liye ek Private repo banakar uska naam upar Repository Name mein daalein.</p>
         </div>
       </div>
 
       <!-- 2. Bot Code Input -->
       <div>
-        <h2 class="text-sm font-semibold text-white border-b border-gray-800 pb-2 mb-3">2. Bot Code (Paste Code, Upload .ZIP, or Upload .PY)</h2>
+        <h2 class="text-sm font-semibold text-white border-b border-gray-800 pb-2 mb-3">2. Bot Code (Python ya Node.js JS)</h2>
         
         <div class="grid grid-cols-3 gap-2 bg-[#0d1117] p-1 rounded-lg border border-gray-800 mb-3">
           <button type="button" onclick="setCodeTab('paste')" id="tabPaste" class="py-1.5 text-xs font-semibold rounded bg-emerald-600 text-white">Paste Code</button>
           <button type="button" onclick="setCodeTab('zip')" id="tabZip" class="py-1.5 text-xs font-semibold rounded text-gray-400 hover:text-white">Upload .ZIP</button>
-          <button type="button" onclick="setCodeTab('py')" id="tabPy" class="py-1.5 text-xs font-semibold rounded text-gray-400 hover:text-white">Upload .PY File</button>
+          <button type="button" onclick="setCodeTab('file')" id="tabFile" class="py-1.5 text-xs font-semibold rounded text-gray-400 hover:text-white">Upload .PY / .JS</button>
         </div>
 
         <div class="mb-3">
-          <label class="block text-xs text-gray-400 mb-1">Main Python File Name (Entry Script)</label>
-          <input id="entryFile" type="text" value="bot.py" placeholder="bot.py or main.py" class="w-full px-3 py-1.5 text-xs bg-[#0d1117] border border-gray-700 rounded text-white mono">
+          <label class="block text-xs text-gray-400 mb-1">Main Entry File Name (<code class="text-emerald-400">bot.py</code> ya <code class="text-amber-300">index.js</code>)</label>
+          <input id="entryFile" type="text" value="bot.py" placeholder="bot.py or index.js" class="w-full px-3 py-1.5 text-xs bg-[#0d1117] border border-gray-700 rounded text-white mono">
         </div>
 
         <!-- Option A: Paste Code -->
         <div id="boxPaste">
-          <label class="block text-xs text-gray-400 mb-1">Paste Python Bot Code Below:</label>
-          <textarea id="codeArea" rows="8" placeholder="# Yahan apna Telegram bot code paste karein..." class="w-full p-3 text-xs bg-[#0d1117] border border-gray-700 rounded text-emerald-400 mono focus:border-emerald-500 focus:outline-none"></textarea>
+          <label class="block text-xs text-gray-400 mb-1">Paste Python (.py) or Node.js (.js) Code:</label>
+          <textarea id="codeArea" rows="8" placeholder="# Python ya Node.js bot code yahan paste karein..." class="w-full p-3 text-xs bg-[#0d1117] border border-gray-700 rounded text-emerald-400 mono focus:border-emerald-500 focus:outline-none"></textarea>
         </div>
 
         <!-- Option B: ZIP File Upload -->
         <div id="boxZip" class="hidden">
           <div class="border-2 border-dashed border-gray-700 rounded-lg p-5 text-center bg-[#0d1117]">
             <input id="zipInput" type="file" accept=".zip" onchange="previewZipFile(this)" class="text-xs text-gray-300 file:mr-3 file:py-1.5 file:px-4 file:rounded file:border-0 file:bg-emerald-600 file:text-white cursor-pointer">
-            <p id="zipStatus" class="text-xs text-gray-400 mt-2">Pura Telegram Bot ZIP select karein. Saari files aur requirements.txt extract hokar upload hongi.</p>
+            <p id="zipStatus" class="text-xs text-gray-400 mt-2">Python ya Node.js bot ki .ZIP file select karein.</p>
           </div>
         </div>
 
-        <!-- Option C: Single .PY File Upload -->
-        <div id="boxPy" class="hidden">
+        <!-- Option C: Single .PY / .JS File Upload -->
+        <div id="boxFile" class="hidden">
           <div class="border-2 border-dashed border-gray-700 rounded-lg p-5 text-center bg-[#0d1117]">
-            <input id="pyInput" type="file" accept=".py" onchange="previewPyFile(this)" class="text-xs text-gray-300 file:mr-3 file:py-1.5 file:px-4 file:rounded file:border-0 file:bg-emerald-600 file:text-white cursor-pointer">
-            <p id="pyStatus" class="text-xs text-gray-400 mt-2">Apni .py file select karein.</p>
+            <input id="scriptInput" type="file" accept=".py,.js,.mjs,.cjs" onchange="previewScriptFile(this)" class="text-xs text-gray-300 file:mr-3 file:py-1.5 file:px-4 file:rounded file:border-0 file:bg-emerald-600 file:text-white cursor-pointer">
+            <p id="scriptStatus" class="text-xs text-gray-400 mt-2">Apni .py ya .js file select karein.</p>
           </div>
         </div>
       </div>
 
-      <!-- 3. requirements.txt Input -->
+      <!-- 3. Dependencies (requirements.txt OR package.json) -->
       <div>
-        <h2 class="text-sm font-semibold text-white border-b border-gray-800 pb-2 mb-3">3. Dependencies (<code class="text-amber-300">requirements.txt</code>)</h2>
+        <h2 class="text-sm font-semibold text-white border-b border-gray-800 pb-2 mb-3">3. Dependencies (<code class="text-amber-300">requirements.txt</code> ya <code class="text-cyan-300">package.json</code>)</h2>
         
-        <div class="grid grid-cols-2 gap-2 bg-[#0d1117] p-1 rounded-lg border border-gray-800 mb-3">
-          <button type="button" onclick="setReqTab('paste')" id="reqTabPaste" class="py-1.5 text-xs font-semibold rounded bg-emerald-600 text-white">Paste / View requirements.txt</button>
-          <button type="button" onclick="setReqTab('file')" id="reqTabFile" class="py-1.5 text-xs font-semibold rounded text-gray-400 hover:text-white">Upload requirements.txt File</button>
+        <div class="grid grid-cols-3 gap-2 bg-[#0d1117] p-1 rounded-lg border border-gray-800 mb-3">
+          <button type="button" onclick="setDepType('python')" id="depTypePy" class="py-1.5 text-xs font-semibold rounded bg-blue-600 text-white">Python (requirements.txt)</button>
+          <button type="button" onclick="setDepType('node')" id="depTypeJs" class="py-1.5 text-xs font-semibold rounded text-gray-400 hover:text-white">Node.js (package.json)</button>
+          <button type="button" onclick="setDepType('file')" id="depTypeFile" class="py-1.5 text-xs font-semibold rounded text-gray-400 hover:text-white">Upload File</button>
         </div>
 
-        <div id="reqBoxPaste">
-          <textarea id="reqArea" rows="4" placeholder="pyTelegramBotAPI&#10;python-telegram-bot&#10;psutil" class="w-full p-3 text-xs bg-[#0d1117] border border-gray-700 rounded text-amber-300 mono focus:border-emerald-500 focus:outline-none">pyTelegramBotAPI
+        <div id="depBoxPaste">
+          <textarea id="depArea" rows="4" placeholder="pyTelegramBotAPI&#10;psutil" class="w-full p-3 text-xs bg-[#0d1117] border border-gray-700 rounded text-amber-300 mono focus:border-emerald-500 focus:outline-none">pyTelegramBotAPI
 psutil</textarea>
+          <p id="depHint" class="text-[11px] text-gray-500 mt-1">Python packages har line mein likhein (save hoga: requirements.txt).</p>
         </div>
 
-        <div id="reqBoxFile" class="hidden">
+        <div id="depBoxFile" class="hidden">
           <div class="border-2 border-dashed border-gray-700 rounded-lg p-4 text-center bg-[#0d1117]">
-            <input id="reqFileInput" type="file" accept=".txt" onchange="previewReqFile(this)" class="text-xs text-gray-300 file:mr-3 file:py-1.5 file:px-4 file:rounded file:border-0 file:bg-emerald-600 file:text-white cursor-pointer">
+            <input id="depFileInput" type="file" accept=".txt,.json" onchange="previewDepFile(this)" class="text-xs text-gray-300 file:mr-3 file:py-1.5 file:px-4 file:rounded file:border-0 file:bg-emerald-600 file:text-white cursor-pointer">
+            <p class="text-xs text-gray-400 mt-2">requirements.txt ya package.json file select karein.</p>
           </div>
         </div>
       </div>
 
       <!-- 4. Environment Variables -->
       <div>
-        <h2 class="text-sm font-semibold text-white border-b border-gray-800 pb-2 mb-2">4. Bot Token / Env Variables (Optional <code class="text-cyan-300">.env</code>)</h2>
-        <textarea id="envArea" rows="2" placeholder="BOT_TOKEN=123456:ABC-DEF..." class="w-full p-2.5 text-xs bg-[#0d1117] border border-gray-700 rounded text-cyan-300 mono focus:border-emerald-500 focus:outline-none"></textarea>
-        <p class="text-[11px] text-gray-500 mt-1">Agar aapne token seedha Python code ke andar daal diya hai to ise khali chhod dein.</p>
+        <h2 class="text-sm font-semibold text-white border-b border-gray-800 pb-2 mb-2">4. Environment Variables (Optional)</h2>
+        <textarea id="envArea" rows="2" placeholder="Public repo mein token yahan mat daalein; Repo Settings -> Secrets mein BOT_TOKEN save karein." class="w-full p-2.5 text-xs bg-[#0d1117] border border-gray-700 rounded text-cyan-300 mono focus:border-emerald-500 focus:outline-none"></textarea>
       </div>
 
       <button type="button" onclick="deployAndStartBot()" id="deployBtn" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm rounded-lg shadow-lg transition">
-        🚀 Upload All Files & Start Telegram Bot 24/7
+        🚀 Upload & Start Bot (Auto-Restart + Data Save Enabled)
       </button>
     </section>
 
@@ -164,14 +168,14 @@ psutil</textarea>
           <h3 class="text-sm font-semibold text-white">Live Deployment Console</h3>
           <button type="button" onclick="document.getElementById('statusConsole').textContent='Console cleared.'" class="text-[11px] text-gray-400 hover:text-white">Clear</button>
         </div>
-        <pre id="statusConsole" class="w-full h-80 p-3 bg-black border border-gray-800 rounded-lg text-xs text-emerald-400 mono overflow-y-auto whitespace-pre-wrap">System Ready. Token daalein, apna code ya ZIP select karein aur Upload button dabayein.</pre>
+        <pre id="statusConsole" class="w-full h-80 p-3 bg-black border border-gray-800 rounded-lg text-xs text-emerald-400 mono overflow-y-auto whitespace-pre-wrap">System Ready. Python ya Node.js code chunein aur Upload button dabayein.</pre>
       </div>
     </section>
   </main>
 
   <script>
     let currentCodeMode = 'paste';
-    let currentReqMode = 'paste';
+    let currentDepMode = 'python'; // 'python' | 'node' | 'file'
     const DEFAULT_OWNER = 'ashifansari96011-wq';
     const DEFAULT_REPO = 'DARK-X-CORNHUB';
     const DEFAULT_BRANCH = 'main';
@@ -189,13 +193,13 @@ psutil</textarea>
     };
 
     const WORKFLOW_YAML = [
-      'name: Telegram Bot Runner 24/7',
+      'name: Telegram Bot Runner 24/7 (Python & JS)',
       '',
       'on:',
       '  workflow_dispatch:',
       '    inputs:',
       '      entry_file:',
-      '        description: "Main Python File"',
+      '        description: "Main Python or JS File"',
       '        required: false',
       '        default: "bot.py"',
       '',
@@ -211,19 +215,42 @@ psutil</textarea>
       '      - name: Checkout Repository',
       '        uses: actions/checkout@v4',
       '',
+      '      - name: Restore Persistent Data & Sessions',
+      '        uses: actions/cache/restore@v4',
+      '        with:',
+      '          path: |',
+      '            deployed_bots',
+      '            data',
+      '            *.db',
+      '            *.sqlite',
+      '            *.sqlite3',
+      '            *.session',
+      '            *.session-journal',
+      '          key: bot-data-${{ github.run_id }}',
+      '          restore-keys: |',
+      '            bot-data-',
+      '',
       '      - name: Setup Python 3.11',
       '        uses: actions/setup-python@v5',
       '        with:',
       '          python-version: "3.11"',
       '',
-      '      - name: Install requirements.txt',
+      '      - name: Setup Node.js 22',
+      '        uses: actions/setup-node@v4',
+      '        with:',
+      '          node-version: "22"',
+      '',
+      '      - name: Install Python & Node.js Dependencies',
       '        run: |',
-      '          python -m pip install --upgrade pip',
       '          if [ -f requirements.txt ]; then',
+      '            python -m pip install --upgrade pip',
       '            pip install -r requirements.txt',
       '          fi',
+      '          if [ -f package.json ]; then',
+      '            npm install --no-audit --no-fund',
+      '          fi',
       '',
-      '      - name: Run Telegram Bot Unbuffered',
+      '      - name: Run Bot Unbuffered (Python or JS)',
       '        timeout-minutes: 340',
       '        env:',
       '          PYTHONUNBUFFERED: "1"',
@@ -235,16 +262,45 @@ psutil</textarea>
       '            set +a',
       '          fi',
       '          ENTRY="${{ github.event.inputs.entry_file }}"',
-      '          if [ -z "$ENTRY" ]; then ENTRY="bot.py"; fi',
+      '          if [ -z "$ENTRY" ]; then',
+      '            if [ -f bot.py ]; then ENTRY="bot.py";',
+      '            elif [ -f index.js ]; then ENTRY="index.js";',
+      '            elif [ -f bot.js ]; then ENTRY="bot.js";',
+      '            else ENTRY="bot.py"; fi',
+      '          fi',
       '          echo "Launching $ENTRY..."',
-      '          python -u "$ENTRY"',
+      '          case "$ENTRY" in',
+      '            *.js|*.mjs|*.cjs)',
+      '              node "$ENTRY"',
+      '              ;;',
+      '            *)',
+      '              python -u "$ENTRY"',
+      '              ;;',
+      '          esac',
+      '',
+      '      - name: Save Persistent Data & Sessions',
+      '        if: always()',
+      '        continue-on-error: true',
+      '        uses: actions/cache/save@v4',
+      '        with:',
+      '          path: |',
+      '            deployed_bots',
+      '            data',
+      '            *.db',
+      '            *.sqlite',
+      '            *.sqlite3',
+      '            *.session',
+      '            *.session-journal',
+      '          key: bot-data-${{ github.run_id }}',
       '',
       '      - name: Auto-Renew Bot Session',
       '        if: ${{ !cancelled() }}',
+      '        continue-on-error: true',
       '        env:',
       '          GH_TOKEN: ${{ github.token }}',
       '        run: |',
-      '          gh workflow run bot.yml --ref ${{ github.ref_name }} -f entry_file="${{ github.event.inputs.entry_file }}" || true'
+      '          sleep 5',
+      '          gh workflow run bot.yml --ref ${{ github.ref_name }} -f entry_file="${{ github.event.inputs.entry_file }}"'
     ].join('\n');
 
     window.addEventListener('DOMContentLoaded', function() {
@@ -299,28 +355,28 @@ psutil</textarea>
       currentCodeMode = mode;
       document.getElementById('boxPaste').classList.toggle('hidden', mode !== 'paste');
       document.getElementById('boxZip').classList.toggle('hidden', mode !== 'zip');
-      document.getElementById('boxPy').classList.toggle('hidden', mode !== 'py');
-      ['Paste', 'Zip', 'Py'].forEach(function(m) {
-        const isCurrent = (m.toLowerCase() === mode);
-        document.getElementById('tab' + m).className = isCurrent
-          ? 'py-1.5 text-xs font-semibold rounded bg-emerald-600 text-white'
-          : 'py-1.5 text-xs font-semibold rounded text-gray-400 hover:text-white';
-      });
+      document.getElementById('boxFile').classList.toggle('hidden', mode !== 'file');
+      document.getElementById('tabPaste').className = (mode === 'paste') ? 'py-1.5 text-xs font-semibold rounded bg-emerald-600 text-white' : 'py-1.5 text-xs font-semibold rounded text-gray-400 hover:text-white';
+      document.getElementById('tabZip').className = (mode === 'zip') ? 'py-1.5 text-xs font-semibold rounded bg-emerald-600 text-white' : 'py-1.5 text-xs font-semibold rounded text-gray-400 hover:text-white';
+      document.getElementById('tabFile').className = (mode === 'file') ? 'py-1.5 text-xs font-semibold rounded bg-emerald-600 text-white' : 'py-1.5 text-xs font-semibold rounded text-gray-400 hover:text-white';
     }
 
-    function setReqTab(mode) {
-      currentReqMode = mode;
-      document.getElementById('reqBoxPaste').classList.toggle('hidden', mode !== 'paste');
-      document.getElementById('reqBoxFile').classList.toggle('hidden', mode !== 'file');
-      document.getElementById('reqTabPaste').className = (mode === 'paste')
-        ? 'py-1.5 text-xs font-semibold rounded bg-emerald-600 text-white'
-        : 'py-1.5 text-xs font-semibold rounded text-gray-400 hover:text-white';
-      document.getElementById('reqTabFile').className = (mode === 'file')
-        ? 'py-1.5 text-xs font-semibold rounded bg-emerald-600 text-white'
-        : 'py-1.5 text-xs font-semibold rounded text-gray-400 hover:text-white';
+    function setDepType(type) {
+      currentDepMode = type;
+      document.getElementById('depBoxPaste').classList.toggle('hidden', type === 'file');
+      document.getElementById('depBoxFile').classList.toggle('hidden', type !== 'file');
+      document.getElementById('depTypePy').className = (type === 'python') ? 'py-1.5 text-xs font-semibold rounded bg-blue-600 text-white' : 'py-1.5 text-xs font-semibold rounded text-gray-400 hover:text-white';
+      document.getElementById('depTypeJs').className = (type === 'node') ? 'py-1.5 text-xs font-semibold rounded bg-blue-600 text-white' : 'py-1.5 text-xs font-semibold rounded text-gray-400 hover:text-white';
+      document.getElementById('depTypeFile').className = (type === 'file') ? 'py-1.5 text-xs font-semibold rounded bg-blue-600 text-white' : 'py-1.5 text-xs font-semibold rounded text-gray-400 hover:text-white';
+
+      if (type === 'python') {
+        document.getElementById('depHint').textContent = 'Python packages har line mein likhein (save hoga: requirements.txt).';
+      } else if (type === 'node') {
+        document.getElementById('depHint').textContent = 'package.json paste karein ya sirf package names likhein jaise telegraf (save hoga: package.json).';
+      }
     }
 
-    async function previewZipFile(input) {
+    function previewZipFile(input) {
       if (input.files && input.files[0]) {
         const file = input.files[0];
         document.getElementById('zipStatus').textContent = 'Selected ZIP: ' + file.name + ' (' + Math.round(file.size / 1024) + ' KB)';
@@ -328,31 +384,41 @@ psutil</textarea>
       }
     }
 
-    async function previewPyFile(input) {
+    async function previewScriptFile(input) {
       if (input.files && input.files[0]) {
         const file = input.files[0];
         document.getElementById('entryFile').value = file.name;
         const text = await file.text();
         document.getElementById('codeArea').value = text;
-        document.getElementById('pyStatus').textContent = 'Loaded: ' + file.name + ' (' + text.length + ' chars)';
-        logMsg('Loaded ' + file.name + ' successfully.');
+        document.getElementById('scriptStatus').textContent = 'Loaded: ' + file.name + ' (' + text.length + ' chars)';
+        if (file.name.endsWith('.js')) {
+          setDepType('node');
+        } else {
+          setDepType('python');
+        }
+        logMsg('Loaded script: ' + file.name);
       }
     }
 
-    async function previewReqFile(input) {
+    async function previewDepFile(input) {
       if (input.files && input.files[0]) {
-        const text = await input.files[0].text();
-        document.getElementById('reqArea').value = text;
-        setReqTab('paste');
-        logMsg('Loaded requirements.txt into box.');
+        const file = input.files[0];
+        const text = await file.text();
+        document.getElementById('depArea').value = text;
+        if (file.name.endsWith('.json')) {
+          setDepType('node');
+        } else {
+          setDepType('python');
+        }
+        logMsg('Loaded dependencies from: ' + file.name);
       }
     }
 
     function loadDemoBot() {
       setCodeTab('paste');
-      setReqTab('paste');
+      setDepType('python');
       document.getElementById('entryFile').value = 'bot.py';
-      document.getElementById('reqArea').value = 'pyTelegramBotAPI\nrequests';
+      document.getElementById('depArea').value = 'pyTelegramBotAPI\nrequests';
       document.getElementById('codeArea').value = [
         'import os',
         'import telebot',
@@ -362,16 +428,46 @@ psutil</textarea>
         '',
         '@bot.message_handler(commands=["start", "help"])',
         'def send_welcome(message):',
-        '    bot.reply_to(message, "✅ Bot GitHub par 24/7 live chal raha hai!")',
+        '    bot.reply_to(message, "✅ Python Bot GitHub par Auto-Restart & Persistent Cache ke sath live hai!")',
         '',
         '@bot.message_handler(func=lambda msg: True)',
         'def echo_all(message):',
-        '    bot.reply_to(message, "Aapne likha: " + message.text)',
+        '    bot.reply_to(message, "Echo: " + message.text)',
         '',
-        'print("Bot polling started...")',
+        'print("Python Bot started...")',
         'bot.infinity_polling()'
       ].join('\n');
-      logMsg('Sample bot code loaded! Apna BOT_TOKEN daal kar Upload button dabayein.');
+      logMsg('Sample Python bot loaded!');
+    }
+
+    function loadDemoNodeBot() {
+      setCodeTab('paste');
+      setDepType('node');
+      document.getElementById('entryFile').value = 'index.js';
+      document.getElementById('depArea').value = JSON.stringify({
+        name: "tg-node-bot",
+        version: "1.0.0",
+        main: "index.js",
+        dependencies: {
+          "telegraf": "^4.16.3"
+        }
+      }, null, 2);
+      document.getElementById('codeArea').value = [
+        'const { Telegraf } = require("telegraf");',
+        'const token = process.env.BOT_TOKEN |
+
+| "PASTE_YOUR_BOT_TOKEN_HERE";',
+        'const bot = new Telegraf(token);',
+        '',
+        'bot.start((ctx) => ctx.reply("✅ Node.js (JS) Bot GitHub par live hai!"));',
+        'bot.on("text", (ctx) => ctx.reply("JS Echo: " + ctx.message.text));',
+        '',
+        'console.log("Node.js Bot started...");',
+        'bot.launch();',
+        'process.once("SIGINT", () => bot.stop("SIGINT"));',
+        'process.once("SIGTERM", () => bot.stop("SIGTERM"));'
+      ].join('\n');
+      logMsg('Sample Node.js (JS) bot loaded!');
     }
 
     function normalizeEnvText(raw) {
@@ -380,7 +476,9 @@ psutil</textarea>
       const out = [];
       for (let i = 0; i < lines.length; i++) {
         const t = lines[i].trim();
-        if (!t || t.startsWith('#')) continue;
+        if (!t |
+
+| t.startsWith('#')) continue;
         if (t.includes('=')) {
           out.push(t);
         } else if (t.includes(':')) {
@@ -388,6 +486,29 @@ psutil</textarea>
         }
       }
       return out.join('\n');
+    }
+
+    function buildPackageJsonIfNeeded(rawText, entryFile) {
+      const trimmed = rawText.trim();
+      if (!trimmed) return '';
+      if (trimmed.startsWith('{')) return trimmed + '\n';
+      // User pasted simple npm package names line by line (e.g. telegraf)
+      const deps = {};
+      const lines = trimmed.split(/\r?\n/);
+      for (let i = 0; i < lines.length; i++) {
+        const pkg = lines[i].trim();
+        if (pkg && !pkg.startsWith('#')) {
+          deps[pkg] = 'latest';
+        }
+      }
+      return JSON.stringify({
+        name: 'telegram-js-bot',
+        version: '1.0.0',
+        main: entryFile |
+
+| 'index.js',
+        dependencies: deps
+      }, null, 2) + '\n';
     }
 
     async function uploadFileToGitHub(owner, repo, branch, token, path, contentBase64) {
@@ -401,7 +522,7 @@ psutil</textarea>
       let sha = null;
       const getRes = await fetch(url + '?ref=' + encodeURIComponent(branch), { headers: headers });
       if (getRes.status === 401) {
-        throw new Error('GitHub Token galat hai ya expire/revoke ho gaya hai! Naya token banayein.');
+        throw new Error('GitHub Token galat hai ya expire ho gaya hai!');
       }
       if (getRes.ok) {
         const getJson = await getRes.json();
@@ -418,21 +539,30 @@ psutil</textarea>
       const putRes = await fetch(url, { method: 'PUT', headers: headers, body: JSON.stringify(body) });
       if (!putRes.ok) {
         const err = await putRes.json().catch(function() { return {}; });
-        throw new Error('Upload failed (' + path + '): ' + (err.message || putRes.status));
+        throw new Error('Upload failed (' + path + '): ' + (err.message |
+
+| putRes.status));
       }
-      logMsg('✔ Uploaded to GitHub: ' + path);
+      logMsg('✔ Uploaded: ' + path);
     }
 
     async function fetchExistingFiles() {
       saveCreds();
       const owner = document.getElementById('ghOwner').value.trim();
       const repo = document.getElementById('ghRepo').value.trim();
-      const branch = document.getElementById('ghBranch').value.trim() || 'main';
-      const token = document.getElementById('ghToken').value.trim();
-      const entryFile = document.getElementById('entryFile').value.trim() || 'bot.py';
+      const branch = document.getElementById('ghBranch').value.trim() |
 
-      if (!owner || !repo || !token) {
-        alert('Kripaya GitHub Token box mein apna token daalein!');
+| 'main';
+      const token = document.getElementById('ghToken').value.trim();
+      const entryFile = document.getElementById('entryFile').value.trim() |
+
+| 'bot.py';
+
+      if (!owner |
+
+| !repo |
+| !token) {
+        alert('GitHub Token box mein apna token daalein!');
         return;
       }
       const headers = { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json' };
@@ -441,7 +571,9 @@ psutil</textarea>
       const repoRes = await fetch('https://api.github.com/repos/' + owner + '/' + repo, { headers: headers });
       if (!repoRes.ok) {
         const e = await repoRes.json().catch(function() { return {}; });
-        logMsg('❌ Connection failed (' + repoRes.status + '): ' + (e.message || 'Check Token or Repo name'));
+        logMsg('❌ Connection failed (' + repoRes.status + '): ' + (e.message |
+
+| 'Check Token'));
         return;
       }
       logMsg('✔ GitHub Connection Successful!');
@@ -453,11 +585,13 @@ psutil</textarea>
         logMsg('✔ Loaded ' + entryFile + ' from repo.');
       }
 
-      const reqRes = await fetch('https://api.github.com/repos/' + owner + '/' + repo + '/contents/requirements.txt?ref=' + branch, { headers: headers });
-      if (reqRes.ok) {
-        const data = await reqRes.json();
-        document.getElementById('reqArea').value = base64ToUtf8(data.content);
-        logMsg('✔ Loaded requirements.txt from repo.');
+      const depFileToFetch = entryFile.endsWith('.js') ? 'package.json' : 'requirements.txt';
+      const depRes = await fetch('https://api.github.com/repos/' + owner + '/' + repo + '/contents/' + depFileToFetch + '?ref=' + branch, { headers: headers });
+      if (depRes.ok) {
+        const data = await depRes.json();
+        document.getElementById('depArea').value = base64ToUtf8(data.content);
+        setDepType(depFileToFetch === 'package.json' ? 'node' : 'python');
+        logMsg('✔ Loaded ' + depFileToFetch + ' from repo.');
       }
       checkRuns();
     }
@@ -466,43 +600,49 @@ psutil</textarea>
       saveCreds();
       const owner = document.getElementById('ghOwner').value.trim();
       const repo = document.getElementById('ghRepo').value.trim();
-      const branch = document.getElementById('ghBranch').value.trim() || 'main';
-      const token = document.getElementById('ghToken').value.trim();
-      const entryFile = document.getElementById('entryFile').value.trim() || 'bot.py';
+      const branch = document.getElementById('ghBranch').value.trim() |
 
-      if (!owner || !repo || !token) {
-        alert('Pehle GitHub Token box mein apna Token paste karein!');
-        logMsg('❌ Missing GitHub Token!');
+| 'main';
+      const token = document.getElementById('ghToken').value.trim();
+      let entryFile = document.getElementById('entryFile').value.trim() |
+
+| 'bot.py';
+
+      if (!owner |
+
+| !repo |
+| !token) {
+        alert('Pehle GitHub Token paste karein!');
         return;
       }
 
       const btn = document.getElementById('deployBtn');
       btn.disabled = true;
-      btn.textContent = '⏳ Uploading Files to GitHub...';
+      btn.textContent = '⏳ Uploading Files & Enabling Cache...';
 
       try {
-        logMsg('=== Starting GitHub Bot Deployment ===');
+        logMsg('=== Starting Deployment (Auto-Restart + Cache + Python/JS) ===');
 
-        // 1. Auto-create/update .github/workflows/bot.yml
+        // 1. Update .github/workflows/bot.yml
         await uploadFileToGitHub(owner, repo, branch, token, '.github/workflows/bot.yml', utf8ToBase64(WORKFLOW_YAML));
 
-        // 2. Upload Bot Code (Paste / PY / ZIP)
+        // 2. Upload Bot Code
         if (currentCodeMode === 'paste') {
           const code = document.getElementById('codeArea').value;
-          if (!code.trim()) throw new Error('Bot code khali hai! Code paste karein.');
+          if (!code.trim()) throw new Error('Bot code khali hai!');
           await uploadFileToGitHub(owner, repo, branch, token, entryFile, utf8ToBase64(code));
-        } else if (currentCodeMode === 'py') {
-          const fileInput = document.getElementById('pyInput');
+        } else if (currentCodeMode === 'file') {
+          const fileInput = document.getElementById('scriptInput');
           let code = document.getElementById('codeArea').value;
           if (fileInput.files && fileInput.files[0]) {
             code = await fileInput.files[0].text();
           }
-          if (!code.trim()) throw new Error('Kripaya ek .py file select karein!');
+          if (!code.trim()) throw new Error('Kripaya ek .py ya .js file select karein!');
           await uploadFileToGitHub(owner, repo, branch, token, entryFile, utf8ToBase64(code));
         } else if (currentCodeMode === 'zip') {
           const file = document.getElementById('zipInput').files[0];
           if (!file) throw new Error('Kripaya ek .ZIP file select karein!');
-          logMsg('Extracting ZIP file: ' + file.name + '...');
+          logMsg('Extracting ZIP: ' + file.name + '...');
           const zip = await JSZip.loadAsync(file);
           const entries = Object.keys(zip.files);
 
@@ -521,16 +661,28 @@ psutil</textarea>
             const base64Data = await zip.files[filename].async('base64');
             await uploadFileToGitHub(owner, repo, branch, token, cleanPath, base64Data);
             if (cleanPath === 'requirements.txt') {
-              const reqTxt = await zip.files[filename].async('string');
-              document.getElementById('reqArea').value = reqTxt;
+              document.getElementById('depArea').value = await zip.files[filename].async('string');
+              setDepType('python');
+            } else if (cleanPath === 'package.json') {
+              document.getElementById('depArea').value = await zip.files[filename].async('string');
+              setDepType('node');
             }
           }
         }
 
-        // 3. Upload requirements.txt if provided
-        const reqText = document.getElementById('reqArea').value.trim();
-        if (reqText) {
-          await uploadFileToGitHub(owner, repo, branch, token, 'requirements.txt', utf8ToBase64(reqText + '\n'));
+        // 3. Upload Dependencies (requirements.txt or package.json)
+        const depText = document.getElementById('depArea').value.trim();
+        if (depText && currentCodeMode !== 'zip') {
+          const isNodeDep = (currentDepMode === 'node') |
+
+| depText.startsWith('{') |
+| entryFile.endsWith('.js');
+          if (isNodeDep) {
+            const pkgContent = buildPackageJsonIfNeeded(depText, entryFile);
+            await uploadFileToGitHub(owner, repo, branch, token, 'package.json', utf8ToBase64(pkgContent));
+          } else {
+            await uploadFileToGitHub(owner, repo, branch, token, 'requirements.txt', utf8ToBase64(depText + '\n'));
+          }
         }
 
         // 4. Upload .env if provided
@@ -539,7 +691,7 @@ psutil</textarea>
           await uploadFileToGitHub(owner, repo, branch, token, '.env', utf8ToBase64(envText + '\n'));
         }
 
-        // 5. Trigger GitHub Actions Runner
+        // 5. Trigger Workflow
         await triggerWorkflow();
 
       } catch (err) {
@@ -547,7 +699,7 @@ psutil</textarea>
         alert(err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = '🚀 Upload All Files & Start Telegram Bot 24/7';
+        btn.textContent = '🚀 Upload & Start Bot (Auto-Restart + Data Save Enabled)';
       }
     }
 
@@ -555,16 +707,23 @@ psutil</textarea>
       saveCreds();
       const owner = document.getElementById('ghOwner').value.trim();
       const repo = document.getElementById('ghRepo').value.trim();
-      const branch = document.getElementById('ghBranch').value.trim() || 'main';
-      const token = document.getElementById('ghToken').value.trim();
-      const entryFile = document.getElementById('entryFile').value.trim() || 'bot.py';
+      const branch = document.getElementById('ghBranch').value.trim() |
 
-      if (!owner || !repo || !token) {
+| 'main';
+      const token = document.getElementById('ghToken').value.trim();
+      const entryFile = document.getElementById('entryFile').value.trim() |
+
+| 'bot.py';
+
+      if (!owner |
+
+| !repo |
+| !token) {
         alert('GitHub Token daalein!');
         return;
       }
 
-      logMsg('Starting bot workflow (' + entryFile + ')...');
+      logMsg('Launching bot (' + entryFile + ')...');
       const url = 'https://api.github.com/repos/' + owner + '/' + repo + '/actions/workflows/bot.yml/dispatches';
       const res = await fetch(url, {
         method: 'POST',
@@ -577,11 +736,13 @@ psutil</textarea>
       });
 
       if (res.status === 204) {
-        logMsg('✅ Bot successfully started on GitHub Actions! Status 4 second mein update hoga...');
+        logMsg('✅ Bot started! Status 4 second mein update hoga...');
         setTimeout(checkRuns, 4000);
       } else {
         const err = await res.json().catch(function() { return {}; });
-        logMsg('⚠ Workflow start error (' + res.status + '): ' + (err.message || 'Check token workflow scope'));
+        logMsg('⚠ Trigger Error (' + res.status + '): ' + (err.message |
+
+| 'Check permissions'));
       }
     }
 
@@ -589,14 +750,19 @@ psutil</textarea>
       const owner = document.getElementById('ghOwner').value.trim();
       const repo = document.getElementById('ghRepo').value.trim();
       const token = document.getElementById('ghToken').value.trim();
-      if (!owner || !repo || !token) return;
+      if (!owner |
+
+| !repo |
+| !token) return;
 
       const res = await fetch('https://api.github.com/repos/' + owner + '/' + repo + '/actions/runs?per_page=5', {
         headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json' }
       });
       if (!res.ok) return;
       const data = await res.json();
-      const runs = data.workflow_runs || [];
+      const runs = data.workflow_runs |
+
+| [];
       const container = document.getElementById('runsList');
 
       if (runs.length === 0) {
@@ -621,7 +787,10 @@ psutil</textarea>
       const owner = document.getElementById('ghOwner').value.trim();
       const repo = document.getElementById('ghRepo').value.trim();
       const token = document.getElementById('ghToken').value.trim();
-      if (!owner || !repo || !token) return;
+      if (!owner |
+
+| !repo |
+| !token) return;
 
       logMsg('Stopping active bot runs...');
       const statuses = ['in_progress', 'queued'];
@@ -631,7 +800,9 @@ psutil</textarea>
         });
         if (!res.ok) continue;
         const data = await res.json();
-        const runs = data.workflow_runs || [];
+        const runs = data.workflow_runs |
+
+| [];
         for (let i = 0; i < runs.length; i++) {
           await fetch('https://api.github.com/repos/' + owner + '/' + repo + '/actions/runs/' + runs[i].id + '/cancel', {
             method: 'POST',
