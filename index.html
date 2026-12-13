@@ -19,7 +19,7 @@
         <div class="w-9 h-9 rounded-lg bg-emerald-600 flex items-center justify-center font-bold text-white shadow">TG</div>
         <div>
           <h1 class="text-base sm:text-lg font-bold text-white">GitHub Telegram Bot Hosting (Python + JS)</h1>
-          <p class="text-xs text-gray-400">Auto-Restart • Persistent Cache • ZIP, .PY, .JS & Deps Support</p>
+          <p class="text-xs text-gray-400">Auto-Restart • Persistent Cache • ZIP, .PY, .JS Support</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -60,7 +60,7 @@
         <div>
           <label class="block text-xs text-gray-400 mb-1">GitHub Token (Classic Token with <code class="text-amber-300">repo</code> & <code class="text-amber-300">workflow</code>)</label>
           <div class="flex gap-2">
-            <input id="ghToken" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" class="flex-1 px-3 py-2 text-xs bg-[#0d1117] border border-gray-700 rounded text-white mono focus:border-emerald-500 focus:outline-none">
+            <input id="ghToken" type="password" placeholder="Naya ghp_... token yahan paste karein" class="flex-1 px-3 py-2 text-xs bg-[#0d1117] border border-gray-700 rounded text-white mono focus:border-emerald-500 focus:outline-none">
             <button type="button" onclick="fetchExistingFiles()" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-xs text-gray-200 rounded border border-gray-700 whitespace-nowrap">
               Test & Load
             </button>
@@ -136,6 +136,9 @@ psutil</textarea>
         <textarea id="envArea" rows="2" placeholder="Public repo mein token yahan mat daalein; Repo Settings -> Secrets mein BOT_TOKEN save karein." class="w-full p-2.5 text-xs bg-[#0d1117] border border-gray-700 rounded text-cyan-300 mono focus:border-emerald-500 focus:outline-none"></textarea>
       </div>
 
+      <!-- Live Status Banner -->
+      <div id="statusBanner" class="hidden p-3 rounded-lg text-xs font-medium border"></div>
+
       <button type="button" onclick="deployAndStartBot()" id="deployBtn" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm rounded-lg shadow-lg transition">
         🚀 Upload & Start Bot (Auto-Restart + Data Save Enabled)
       </button>
@@ -175,10 +178,35 @@ psutil</textarea>
 
   <script>
     let currentCodeMode = 'paste';
-    let currentDepMode = 'python'; // 'python' | 'node' | 'file'
+    let currentDepMode = 'python';
     const DEFAULT_OWNER = 'ashifansari96011-wq';
     const DEFAULT_REPO = 'DARK-X-CORNHUB';
     const DEFAULT_BRANCH = 'main';
+
+    function firstNonEmpty(val, fallback) {
+      return val ? val : fallback;
+    }
+
+    function anyTrue(list) {
+      for (let i = 0; i < list.length; i++) {
+        if (list[i]) return true;
+      }
+      return false;
+    }
+
+    function showBanner(msg, type) {
+      const el = document.getElementById('statusBanner');
+      if (!el) return;
+      el.classList.remove('hidden', 'bg-emerald-950/60', 'border-emerald-700', 'text-emerald-300', 'bg-rose-950/60', 'border-rose-700', 'text-rose-300', 'bg-blue-950/60', 'border-blue-700', 'text-blue-300');
+      if (type === 'error') {
+        el.classList.add('bg-rose-950/60', 'border-rose-700', 'text-rose-300');
+      } else if (type === 'success') {
+        el.classList.add('bg-emerald-950/60', 'border-emerald-700', 'text-emerald-300');
+      } else {
+        el.classList.add('bg-blue-950/60', 'border-blue-700', 'text-blue-300');
+      }
+      el.textContent = msg;
+    }
 
     function logMsg(msg) {
       const box = document.getElementById('statusConsole');
@@ -258,25 +286,35 @@ psutil</textarea>
       '        run: |',
       '          if [ -f .env ]; then',
       '            set -a',
-      '            . ./.env',
+      '            tr -d "\\r" < .env > .env.clean',
+      '            . ./.env.clean',
+      '            rm -f .env.clean',
       '            set +a',
       '          fi',
       '          ENTRY="${{ github.event.inputs.entry_file }}"',
       '          if [ -z "$ENTRY" ]; then',
-      '            if [ -f bot.py ]; then ENTRY="bot.py";',
-      '            elif [ -f index.js ]; then ENTRY="index.js";',
-      '            elif [ -f bot.js ]; then ENTRY="bot.js";',
-      '            else ENTRY="bot.py"; fi',
+      '            if [ -f bot.py ]; then',
+      '              ENTRY="bot.py"',
+      '            elif [ -f index.js ]; then',
+      '              ENTRY="index.js"',
+      '            elif [ -f bot.js ]; then',
+      '              ENTRY="bot.js"',
+      '            else',
+      '              ENTRY="bot.py"',
+      '            fi',
       '          fi',
       '          echo "Launching $ENTRY..."',
+      '          IS_JS=0',
       '          case "$ENTRY" in',
-      '            *.js|*.mjs|*.cjs)',
-      '              node "$ENTRY"',
-      '              ;;',
-      '            *)',
-      '              python -u "$ENTRY"',
-      '              ;;',
+      '            *.js) IS_JS=1 ;;',
+      '            *.mjs) IS_JS=1 ;;',
+      '            *.cjs) IS_JS=1 ;;',
       '          esac',
+      '          if [ "$IS_JS" -eq 1 ]; then',
+      '            node "$ENTRY"',
+      '          else',
+      '            python -u "$ENTRY"',
+      '          fi',
       '',
       '      - name: Save Persistent Data & Sessions',
       '        if: always()',
@@ -309,9 +347,9 @@ psutil</textarea>
       const savedBranch = localStorage.getItem('ghBranch');
       const savedToken = localStorage.getItem('ghToken');
 
-      document.getElementById('ghOwner').value = savedOwner ? savedOwner : DEFAULT_OWNER;
-      document.getElementById('ghRepo').value = savedRepo ? savedRepo : DEFAULT_REPO;
-      document.getElementById('ghBranch').value = savedBranch ? savedBranch : DEFAULT_BRANCH;
+      document.getElementById('ghOwner').value = firstNonEmpty(savedOwner, DEFAULT_OWNER);
+      document.getElementById('ghRepo').value = firstNonEmpty(savedRepo, DEFAULT_REPO);
+      document.getElementById('ghBranch').value = firstNonEmpty(savedBranch, DEFAULT_BRANCH);
       if (savedToken) document.getElementById('ghToken').value = savedToken;
 
       updateActionsLink();
@@ -379,7 +417,8 @@ psutil</textarea>
     function previewZipFile(input) {
       if (input.files && input.files[0]) {
         const file = input.files[0];
-        document.getElementById('zipStatus').textContent = 'Selected ZIP: ' + file.name + ' (' + Math.round(file.size / 1024) + ' KB)';
+        document.getElementById('zipStatus').textContent = '✅ Selected ZIP: ' + file.name + ' (' + Math.round(file.size / 1024) + ' KB)';
+        document.getElementById('zipStatus').className = 'text-xs text-emerald-400 mt-2 font-semibold';
         logMsg('Selected ZIP archive: ' + file.name);
       }
     }
@@ -390,7 +429,8 @@ psutil</textarea>
         document.getElementById('entryFile').value = file.name;
         const text = await file.text();
         document.getElementById('codeArea').value = text;
-        document.getElementById('scriptStatus').textContent = 'Loaded: ' + file.name + ' (' + text.length + ' chars)';
+        document.getElementById('scriptStatus').textContent = '✅ Loaded: ' + file.name + ' (' + text.length + ' chars)';
+        document.getElementById('scriptStatus').className = 'text-xs text-emerald-400 mt-2 font-semibold';
         if (file.name.endsWith('.js')) {
           setDepType('node');
         } else {
@@ -437,6 +477,7 @@ psutil</textarea>
         'print("Python Bot started...")',
         'bot.infinity_polling()'
       ].join('\n');
+      showBanner('✅ Sample Python bot load ho gaya!', 'success');
       logMsg('Sample Python bot loaded!');
     }
 
@@ -454,9 +495,7 @@ psutil</textarea>
       }, null, 2);
       document.getElementById('codeArea').value = [
         'const { Telegraf } = require("telegraf");',
-        'const token = process.env.BOT_TOKEN |
-
-| "PASTE_YOUR_BOT_TOKEN_HERE";',
+        'const token = process.env.BOT_TOKEN ? process.env.BOT_TOKEN : "PASTE_YOUR_BOT_TOKEN_HERE";',
         'const bot = new Telegraf(token);',
         '',
         'bot.start((ctx) => ctx.reply("✅ Node.js (JS) Bot GitHub par live hai!"));',
@@ -467,6 +506,7 @@ psutil</textarea>
         'process.once("SIGINT", () => bot.stop("SIGINT"));',
         'process.once("SIGTERM", () => bot.stop("SIGTERM"));'
       ].join('\n');
+      showBanner('✅ Sample Node.js (JS) bot load ho gaya!', 'success');
       logMsg('Sample Node.js (JS) bot loaded!');
     }
 
@@ -476,9 +516,8 @@ psutil</textarea>
       const out = [];
       for (let i = 0; i < lines.length; i++) {
         const t = lines[i].trim();
-        if (!t |
-
-| t.startsWith('#')) continue;
+        if (!t) continue;
+        if (t.startsWith('#')) continue;
         if (t.includes('=')) {
           out.push(t);
         } else if (t.includes(':')) {
@@ -492,21 +531,20 @@ psutil</textarea>
       const trimmed = rawText.trim();
       if (!trimmed) return '';
       if (trimmed.startsWith('{')) return trimmed + '\n';
-      // User pasted simple npm package names line by line (e.g. telegraf)
       const deps = {};
       const lines = trimmed.split(/\r?\n/);
       for (let i = 0; i < lines.length; i++) {
         const pkg = lines[i].trim();
-        if (pkg && !pkg.startsWith('#')) {
-          deps[pkg] = 'latest';
+        if (pkg) {
+          if (!pkg.startsWith('#')) {
+            deps[pkg] = 'latest';
+          }
         }
       }
       return JSON.stringify({
         name: 'telegram-js-bot',
         version: '1.0.0',
-        main: entryFile |
-
-| 'index.js',
+        main: firstNonEmpty(entryFile, 'index.js'),
         dependencies: deps
       }, null, 2) + '\n';
     }
@@ -522,7 +560,7 @@ psutil</textarea>
       let sha = null;
       const getRes = await fetch(url + '?ref=' + encodeURIComponent(branch), { headers: headers });
       if (getRes.status === 401) {
-        throw new Error('GitHub Token galat hai ya expire ho gaya hai!');
+        throw new Error('GitHub Token galat hai ya expire/block ho gaya hai! Naya token banayein.');
       }
       if (getRes.ok) {
         const getJson = await getRes.json();
@@ -539,9 +577,8 @@ psutil</textarea>
       const putRes = await fetch(url, { method: 'PUT', headers: headers, body: JSON.stringify(body) });
       if (!putRes.ok) {
         const err = await putRes.json().catch(function() { return {}; });
-        throw new Error('Upload failed (' + path + '): ' + (err.message |
-
-| putRes.status));
+        const errText = err.message ? err.message : ('HTTP ' + putRes.status);
+        throw new Error('Upload failed (' + path + '): ' + errText);
       }
       logMsg('✔ Uploaded: ' + path);
     }
@@ -550,75 +587,68 @@ psutil</textarea>
       saveCreds();
       const owner = document.getElementById('ghOwner').value.trim();
       const repo = document.getElementById('ghRepo').value.trim();
-      const branch = document.getElementById('ghBranch').value.trim() |
-
-| 'main';
+      const branch = firstNonEmpty(document.getElementById('ghBranch').value.trim(), 'main');
       const token = document.getElementById('ghToken').value.trim();
-      const entryFile = document.getElementById('entryFile').value.trim() |
+      const entryFile = firstNonEmpty(document.getElementById('entryFile').value.trim(), 'bot.py');
 
-| 'bot.py';
+      if (!owner) { alert('GitHub Username daalein!'); return; }
+      if (!repo) { alert('Repository Name daalein!'); return; }
+      if (!token) { alert('GitHub Token box mein apna token daalein!'); return; }
 
-      if (!owner |
-
-| !repo |
-| !token) {
-        alert('GitHub Token box mein apna token daalein!');
-        return;
-      }
       const headers = { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json' };
-
+      showBanner('⏳ GitHub connection check ho raha hai...', 'info');
       logMsg('Testing connection to ' + owner + '/' + repo + '...');
-      const repoRes = await fetch('https://api.github.com/repos/' + owner + '/' + repo, { headers: headers });
-      if (!repoRes.ok) {
-        const e = await repoRes.json().catch(function() { return {}; });
-        logMsg('❌ Connection failed (' + repoRes.status + '): ' + (e.message |
 
-| 'Check Token'));
-        return;
-      }
-      logMsg('✔ GitHub Connection Successful!');
+      try {
+        const repoRes = await fetch('https://api.github.com/repos/' + owner + '/' + repo, { headers: headers });
+        if (!repoRes.ok) {
+          const e = await repoRes.json().catch(function() { return {}; });
+          const errMsg = e.message ? e.message : ('HTTP ' + repoRes.status);
+          logMsg('❌ Connection failed: ' + errMsg);
+          showBanner('❌ Connection failed: ' + errMsg, 'error');
+          return;
+        }
+        logMsg('✔ GitHub Connection Successful!');
+        showBanner('✅ GitHub Connection Successful!', 'success');
 
-      const codeRes = await fetch('https://api.github.com/repos/' + owner + '/' + repo + '/contents/' + entryFile + '?ref=' + branch, { headers: headers });
-      if (codeRes.ok) {
-        const data = await codeRes.json();
-        document.getElementById('codeArea').value = base64ToUtf8(data.content);
-        logMsg('✔ Loaded ' + entryFile + ' from repo.');
-      }
+        const codeRes = await fetch('https://api.github.com/repos/' + owner + '/' + repo + '/contents/' + entryFile + '?ref=' + branch, { headers: headers });
+        if (codeRes.ok) {
+          const data = await codeRes.json();
+          document.getElementById('codeArea').value = base64ToUtf8(data.content);
+          logMsg('✔ Loaded ' + entryFile + ' from repo.');
+        }
 
-      const depFileToFetch = entryFile.endsWith('.js') ? 'package.json' : 'requirements.txt';
-      const depRes = await fetch('https://api.github.com/repos/' + owner + '/' + repo + '/contents/' + depFileToFetch + '?ref=' + branch, { headers: headers });
-      if (depRes.ok) {
-        const data = await depRes.json();
-        document.getElementById('depArea').value = base64ToUtf8(data.content);
-        setDepType(depFileToFetch === 'package.json' ? 'node' : 'python');
-        logMsg('✔ Loaded ' + depFileToFetch + ' from repo.');
+        const depFileToFetch = entryFile.endsWith('.js') ? 'package.json' : 'requirements.txt';
+        const depRes = await fetch('https://api.github.com/repos/' + owner + '/' + repo + '/contents/' + depFileToFetch + '?ref=' + branch, { headers: headers });
+        if (depRes.ok) {
+          const data = await depRes.json();
+          document.getElementById('depArea').value = base64ToUtf8(data.content);
+          setDepType(depFileToFetch === 'package.json' ? 'node' : 'python');
+          logMsg('✔ Loaded ' + depFileToFetch + ' from repo.');
+        }
+        checkRuns();
+      } catch (err) {
+        logMsg('❌ Network Error: ' + err.message);
+        showBanner('❌ Network Error: ' + err.message, 'error');
       }
-      checkRuns();
     }
 
     async function deployAndStartBot() {
       saveCreds();
       const owner = document.getElementById('ghOwner').value.trim();
       const repo = document.getElementById('ghRepo').value.trim();
-      const branch = document.getElementById('ghBranch').value.trim() |
-
-| 'main';
+      const branch = firstNonEmpty(document.getElementById('ghBranch').value.trim(), 'main');
       const token = document.getElementById('ghToken').value.trim();
-      let entryFile = document.getElementById('entryFile').value.trim() |
+      const entryFile = firstNonEmpty(document.getElementById('entryFile').value.trim(), 'bot.py');
 
-| 'bot.py';
-
-      if (!owner |
-
-| !repo |
-| !token) {
-        alert('Pehle GitHub Token paste karein!');
-        return;
-      }
+      if (!owner) { alert('Kripaya GitHub Username daalein!'); return; }
+      if (!repo) { alert('Kripaya Repository Name daalein!'); return; }
+      if (!token) { alert('Pehle GitHub Token paste karein!'); return; }
 
       const btn = document.getElementById('deployBtn');
       btn.disabled = true;
       btn.textContent = '⏳ Uploading Files & Enabling Cache...';
+      showBanner('⏳ Files GitHub par upload ho rahi hain...', 'info');
 
       try {
         logMsg('=== Starting Deployment (Auto-Restart + Cache + Python/JS) ===');
@@ -629,7 +659,7 @@ psutil</textarea>
         // 2. Upload Bot Code
         if (currentCodeMode === 'paste') {
           const code = document.getElementById('codeArea').value;
-          if (!code.trim()) throw new Error('Bot code khali hai!');
+          if (!code.trim()) throw new Error('Bot code khali hai! Code paste karein.');
           await uploadFileToGitHub(owner, repo, branch, token, entryFile, utf8ToBase64(code));
         } else if (currentCodeMode === 'file') {
           const fileInput = document.getElementById('scriptInput');
@@ -647,7 +677,10 @@ psutil</textarea>
           const entries = Object.keys(zip.files);
 
           const validFiles = entries.filter(function(f) {
-            return !zip.files[f].dir && !f.includes('__MACOSX') && !f.startsWith('.');
+            if (zip.files[f].dir) return false;
+            if (f.includes('__MACOSX')) return false;
+            if (f.startsWith('.')) return false;
+            return true;
           });
           const firstFolders = new Set(validFiles.map(function(f) {
             return f.includes('/') ? f.split('/')[0] : null;
@@ -670,13 +703,10 @@ psutil</textarea>
           }
         }
 
-        // 3. Upload Dependencies (requirements.txt or package.json)
+        // 3. Upload Dependencies
         const depText = document.getElementById('depArea').value.trim();
         if (depText && currentCodeMode !== 'zip') {
-          const isNodeDep = (currentDepMode === 'node') |
-
-| depText.startsWith('{') |
-| entryFile.endsWith('.js');
+          const isNodeDep = anyTrue([currentDepMode === 'node', depText.startsWith('{'), entryFile.endsWith('.js')]);
           if (isNodeDep) {
             const pkgContent = buildPackageJsonIfNeeded(depText, entryFile);
             await uploadFileToGitHub(owner, repo, branch, token, 'package.json', utf8ToBase64(pkgContent));
@@ -693,9 +723,11 @@ psutil</textarea>
 
         // 5. Trigger Workflow
         await triggerWorkflow();
+        showBanner('✅ Sabhi files upload ho gayi aur Bot Start ho gaya!', 'success');
 
       } catch (err) {
         logMsg('❌ Error: ' + err.message);
+        showBanner('❌ Error: ' + err.message, 'error');
         alert(err.message);
       } finally {
         btn.disabled = false;
@@ -707,21 +739,13 @@ psutil</textarea>
       saveCreds();
       const owner = document.getElementById('ghOwner').value.trim();
       const repo = document.getElementById('ghRepo').value.trim();
-      const branch = document.getElementById('ghBranch').value.trim() |
-
-| 'main';
+      const branch = firstNonEmpty(document.getElementById('ghBranch').value.trim(), 'main');
       const token = document.getElementById('ghToken').value.trim();
-      const entryFile = document.getElementById('entryFile').value.trim() |
+      const entryFile = firstNonEmpty(document.getElementById('entryFile').value.trim(), 'bot.py');
 
-| 'bot.py';
-
-      if (!owner |
-
-| !repo |
-| !token) {
-        alert('GitHub Token daalein!');
-        return;
-      }
+      if (!owner) { alert('GitHub Username daalein!'); return; }
+      if (!repo) { alert('Repository Name daalein!'); return; }
+      if (!token) { alert('GitHub Token daalein!'); return; }
 
       logMsg('Launching bot (' + entryFile + ')...');
       const url = 'https://api.github.com/repos/' + owner + '/' + repo + '/actions/workflows/bot.yml/dispatches';
@@ -737,12 +761,13 @@ psutil</textarea>
 
       if (res.status === 204) {
         logMsg('✅ Bot started! Status 4 second mein update hoga...');
+        showBanner('✅ Bot start ho gaya! Niche status check karein.', 'success');
         setTimeout(checkRuns, 4000);
       } else {
         const err = await res.json().catch(function() { return {}; });
-        logMsg('⚠ Trigger Error (' + res.status + '): ' + (err.message |
-
-| 'Check permissions'));
+        const msg = err.message ? err.message : ('HTTP ' + res.status + ' - Token mein workflow scope check karein');
+        logMsg('⚠ Trigger Error: ' + msg);
+        showBanner('⚠ Trigger Error: ' + msg, 'error');
       }
     }
 
@@ -750,47 +775,45 @@ psutil</textarea>
       const owner = document.getElementById('ghOwner').value.trim();
       const repo = document.getElementById('ghRepo').value.trim();
       const token = document.getElementById('ghToken').value.trim();
-      if (!owner |
+      if (!owner) return;
+      if (!repo) return;
+      if (!token) return;
 
-| !repo |
-| !token) return;
+      try {
+        const res = await fetch('https://api.github.com/repos/' + owner + '/' + repo + '/actions/runs?per_page=5', {
+          headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json' }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const runs = data.workflow_runs ? data.workflow_runs : [];
+        const container = document.getElementById('runsList');
 
-      const res = await fetch('https://api.github.com/repos/' + owner + '/' + repo + '/actions/runs?per_page=5', {
-        headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json' }
-      });
-      if (!res.ok) return;
-      const data = await res.json();
-      const runs = data.workflow_runs |
+        if (runs.length === 0) {
+          container.innerHTML = '<p class="text-center py-4 text-gray-500">Abhi koi bot run nahi ho raha hai.</p>';
+          return;
+        }
 
-| [];
-      const container = document.getElementById('runsList');
-
-      if (runs.length === 0) {
-        container.innerHTML = '<p class="text-center py-4 text-gray-500">Abhi koi bot run nahi ho raha hai.</p>';
-        return;
-      }
-
-      container.innerHTML = runs.map(function(r) {
-        const color = (r.status === 'in_progress') ? 'text-emerald-400' : (r.status === 'queued' ? 'text-amber-300' : 'text-gray-400');
-        const conc = r.conclusion ? (' (' + r.conclusion + ')') : '';
-        return '<div class="p-3 rounded-lg bg-[#0d1117] border border-gray-800 flex items-center justify-between">' +
-          '<div>' +
-            '<div class="font-semibold text-white">' + r.name + ' #' + r.run_number + '</div>' +
-            '<div class="text-[11px] text-gray-400">Status: <span class="' + color + ' uppercase font-bold">' + r.status + '</span>' + conc + '</div>' +
-          '</div>' +
-          '<a href="' + r.html_url + '" target="_blank" class="px-2.5 py-1 bg-gray-800 hover:bg-gray-700 text-blue-400 rounded text-xs border border-gray-700">Live Terminal ↗</a>' +
-        '</div>';
-      }).join('');
+        container.innerHTML = runs.map(function(r) {
+          const color = (r.status === 'in_progress') ? 'text-emerald-400' : (r.status === 'queued' ? 'text-amber-300' : 'text-gray-400');
+          const conc = r.conclusion ? (' (' + r.conclusion + ')') : '';
+          return '<div class="p-3 rounded-lg bg-[#0d1117] border border-gray-800 flex items-center justify-between">' +
+            '<div>' +
+              '<div class="font-semibold text-white">' + r.name + ' #' + r.run_number + '</div>' +
+              '<div class="text-[11px] text-gray-400">Status: <span class="' + color + ' uppercase font-bold">' + r.status + '</span>' + conc + '</div>' +
+            '</div>' +
+            '<a href="' + r.html_url + '" target="_blank" class="px-2.5 py-1 bg-gray-800 hover:bg-gray-700 text-blue-400 rounded text-xs border border-gray-700">Live Terminal ↗</a>' +
+          '</div>';
+        }).join('');
+      } catch (e) {}
     }
 
     async function stopAllRuns() {
       const owner = document.getElementById('ghOwner').value.trim();
       const repo = document.getElementById('ghRepo').value.trim();
       const token = document.getElementById('ghToken').value.trim();
-      if (!owner |
-
-| !repo |
-| !token) return;
+      if (!owner) return;
+      if (!repo) return;
+      if (!token) return;
 
       logMsg('Stopping active bot runs...');
       const statuses = ['in_progress', 'queued'];
@@ -800,9 +823,7 @@ psutil</textarea>
         });
         if (!res.ok) continue;
         const data = await res.json();
-        const runs = data.workflow_runs |
-
-| [];
+        const runs = data.workflow_runs ? data.workflow_runs : [];
         for (let i = 0; i < runs.length; i++) {
           await fetch('https://api.github.com/repos/' + owner + '/' + repo + '/actions/runs/' + runs[i].id + '/cancel', {
             method: 'POST',
@@ -811,6 +832,7 @@ psutil</textarea>
           logMsg('🛑 Stopped Run #' + runs[i].run_number);
         }
       }
+      showBanner('🛑 Active bot stop kar diya gaya hai.', 'info');
       setTimeout(checkRuns, 3000);
     }
   </script>
