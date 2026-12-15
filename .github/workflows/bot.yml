@@ -1,0 +1,118 @@
+name: Telegram Bot Runner 24/7 (Python & JS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      entry_file:
+        description: "Main Python or JS File"
+        required: false
+        default: "bot.py"
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  run-telegram-bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Restore Persistent Data & Sessions
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            deployed_bots
+            data
+            *.db
+            *.sqlite
+            *.sqlite3
+            *.session
+            *.session-journal
+          key: bot-data-${{ github.run_id }}
+          restore-keys: |
+            bot-data-
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Python & Node.js Dependencies
+        run: |
+          if [ -f requirements.txt ]; then
+            python -m pip install --upgrade pip
+            pip install -r requirements.txt
+          fi
+          if [ -f package.json ]; then
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Run Bot Unbuffered (Python or JS)
+        timeout-minutes: 340
+        env:
+          PYTHONUNBUFFERED: "1"
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+        run: |
+          if [ -f .env ]; then
+            set -a
+            tr -d "\r" < .env > .env.clean
+            . ./.env.clean
+            rm -f .env.clean
+            set +a
+          fi
+          ENTRY="${{ github.event.inputs.entry_file }}"
+          if [ -z "$ENTRY" ]; then
+            if [ -f bot.py ]; then
+              ENTRY="bot.py"
+            elif [ -f index.js ]; then
+              ENTRY="index.js"
+            elif [ -f bot.js ]; then
+              ENTRY="bot.js"
+            else
+              ENTRY="bot.py"
+            fi
+          fi
+          echo "Launching $ENTRY..."
+          IS_JS=0
+          case "$ENTRY" in
+            *.js) IS_JS=1 ;;
+            *.mjs) IS_JS=1 ;;
+            *.cjs) IS_JS=1 ;;
+          esac
+          if [ "$IS_JS" -eq 1 ]; then
+            node "$ENTRY"
+          else
+            python -u "$ENTRY"
+          fi
+
+      - name: Save Persistent Data & Sessions
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            deployed_bots
+            data
+            *.db
+            *.sqlite
+            *.sqlite3
+            *.session
+            *.session-journal
+          key: bot-data-${{ github.run_id }}
+
+      - name: Auto-Renew Bot Session
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 5
+          gh workflow run bot.yml --ref ${{ github.ref_name }} -f entry_file="${{ github.event.inputs.entry_file }}"
