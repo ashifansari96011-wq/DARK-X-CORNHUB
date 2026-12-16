@@ -18,95 +18,71 @@ jobs:
     timeout-minutes: 355
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
-      - name: Restore Persistent Data & Sessions
-        uses: actions/cache/restore@v4
+      - name: Restore User Scripts & Bot Databases
+        uses: actions/cache/restore@v5
         with:
           path: |
-            deployed_bots
-            data
-            *.db
-            *.sqlite
-            *.sqlite3
-            *.session
-            *.session-journal
-          key: bot-data-${{ github.run_id }}
+            user_scripts
+            force_channels.json
+            users_db.json
+            plans_file.json
+            redeem_codes.json
+            banned_users.json
+            bot_settings.json
+            running_state.json
+            installed_modules.json
+          key: hostbot-data-${{ github.run_id }}
           restore-keys: |
-            bot-data-
+            hostbot-data-
 
       - name: Setup Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: "22"
 
-      - name: Install Python & Node.js Dependencies
+      - name: Install Dependencies
         run: |
+          python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then
-            python -m pip install --upgrade pip
             pip install -r requirements.txt
           fi
-          if [ -f package.json ]; then
-            npm install --no-audit --no-fund
-          fi
 
-      - name: Run Bot Unbuffered (Python or JS)
+      - name: Run Hosting Bot
         timeout-minutes: 340
         env:
           PYTHONUNBUFFERED: "1"
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
         run: |
-          if [ -f .env ]; then
-            set -a
-            tr -d "\r" < .env > .env.clean
-            . ./.env.clean
-            rm -f .env.clean
-            set +a
-          fi
+          echo "BOT_START_TS=$(date +%s)" >> "$GITHUB_ENV"
           ENTRY="${{ github.event.inputs.entry_file }}"
           if [ -z "$ENTRY" ]; then
-            if [ -f bot.py ]; then
-              ENTRY="bot.py"
-            elif [ -f index.js ]; then
-              ENTRY="index.js"
-            elif [ -f bot.js ]; then
-              ENTRY="bot.js"
-            else
-              ENTRY="bot.py"
-            fi
+            ENTRY="bot.py"
           fi
-          echo "Launching $ENTRY..."
-          IS_JS=0
-          case "$ENTRY" in
-            *.js) IS_JS=1 ;;
-            *.mjs) IS_JS=1 ;;
-            *.cjs) IS_JS=1 ;;
-          esac
-          if [ "$IS_JS" -eq 1 ]; then
-            node "$ENTRY"
-          else
-            python -u "$ENTRY"
-          fi
+          python -u "$ENTRY"
 
-      - name: Save Persistent Data & Sessions
+      - name: Save User Scripts & Bot Databases
         if: always()
         continue-on-error: true
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: |
-            deployed_bots
-            data
-            *.db
-            *.sqlite
-            *.sqlite3
-            *.session
-            *.session-journal
-          key: bot-data-${{ github.run_id }}
+            user_scripts
+            force_channels.json
+            users_db.json
+            plans_file.json
+            redeem_codes.json
+            banned_users.json
+            bot_settings.json
+            running_state.json
+            installed_modules.json
+          key: hostbot-data-${{ github.run_id }}
 
       - name: Auto-Renew Bot Session
         if: ${{ !cancelled() }}
@@ -114,5 +90,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sleep 5
-          gh workflow run bot.yml --ref ${{ github.ref_name }} -f entry_file="${{ github.event.inputs.entry_file }}"
+          NOW_TS=$(date +%s)
+          START_TS="${BOT_START_TS:-$NOW_TS}"
+          ELAPSED=$((NOW_TS - START_TS))
+          if [ "$ELAPSED" -ge 60 ]; then
+            sleep 5
+            gh workflow run bot.yml --ref ${{ github.ref_name }} -f entry_file="${{ github.event.inputs.entry_file }}"
+          else
+            echo "Bot exited early ($ELAPSED s), skipping auto-restart."
+          fi
